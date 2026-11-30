@@ -1339,9 +1339,9 @@
         {
           "home": "ΗΡΑΚΛΗΣ ΑΜΠΕΛΟΚΗΠΩΝ",
           "away": "ΑΕ ΝΕΩΝ ΣΙΝΔΟΥ",
-          "homeScore": null,
-          "awayScore": null,
-          "isPostponed": true
+          "homeScore": 3,
+          "awayScore": 1,
+          "isPostponed": false
         },
         {
           "home": "ΑΙΑΣ ΕΥΟΣΜΟΥ",
