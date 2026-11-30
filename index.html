@@ -1,7 +1,13 @@
 <!DOCTYPE html>
 <html lang="el">
 <head>
-    <!-- ΕΚΔΟΣΗ 30/11/2026 — Νέα καρτέλα «Gallery» (#media, αρχικά «Φωτο & Βίντεο») μετά τα Νέα: γκαλερί που χτίζεται ΜΟΝΗ ΤΗΣ
+    <!-- ΕΚΔΟΣΗ 30/11/2026 β΄ — Φωτογραφίες ειδήσεων: (1) μία φωτό φαίνεται ΟΛΟΚΛΗΡΗ στα Νέα, στο κέντρο με απλό φόντο
+         (ΠΡΙΝ κοβόταν σε λωρίδα 400px· μια κάθετη φωτό στον υπολογιστή έδειχνε μόνο τη μέση της). (2) Πολλές φωτογραφίες
+         σε μία είδηση: ψηφιδωτό σαν Facebook (μεγάλη αριστερά, μικρές δεξιά, «+N» στην 4η), πάτημα → μεγάλη προβολή με ‹ ›.
+         Στο JSON: "photo" μένει κείμενο όταν είναι μία (όπως πριν) και γίνεται λίστα ["photos/…","photos/…"] όταν είναι πολλές.
+         Admin: η φόρμα δέχεται πολλές μαζί· το 📷 σε υπάρχουσα είδηση ανοίγει πλαίσιο (➕ / ⬆️ / 🔄 / 🗑️ ανά φωτό).
+         Η κίτρινη υπενθύμιση ανεβάσματος μένει πια και μετά την «Προσθήκη Είδησης». Ιστορικό και Gallery δείχνουν όλες.
+         Προηγούμενη: 30/11/2026 — Νέα καρτέλα «Gallery» (#media, αρχικά «Φωτο & Βίντεο») μετά τα Νέα: γκαλερί που χτίζεται ΜΟΝΗ ΤΗΣ
          από τις ειδήσεις (φωτογραφία + βίντεο YouTube), φετινή σεζόν και όλες οι παλιές από το seasons/.
          Δεν αλλάζει τίποτα στο JSON ούτε στο admin. Φίλτρο Όλα / Βίντεο / Φωτογραφίες, μεγάλη προβολή με
          ‹ › (και σύρσιμο ή βελάκια), «📰 Διάβασε την είδηση», το «πίσω» του Android κλείνει την προβολή.
@@ -1426,6 +1432,10 @@ details.round-section:not([open]) > summary.round-header::after { transform: rot
 .np-panel img { width: 84px; height: 63px; object-fit: cover; border-radius: var(--r-sm); background: #ddd; }
 .np-panel .np-txt { flex: 1 1 140px; }
 .np-panel .np-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+/* πολλές φωτογραφίες (30/11/2026 β΄): ίδιο πλαίσιο με τα βίντεο, τετράγωνες μικρογραφίες */
+.nv-panel.np-list .nv-row img { width: 56px; height: 56px; }
+.nv-panel.np-list .np-miss { width: 56px; height: 56px; flex: none; display: flex; align-items: center; justify-content: center;
+                             font-size: .65rem; text-align: center; background: #ffe0b2; color: #8a4b00; border-radius: var(--r-sm); }
 .np-remind { background: #fff8e1; border-left: 4px solid #f9a825; padding: 10px; font-size: .82rem;
              margin: 0 0 .6rem; color: #333; border-radius: var(--r-sm); }
 .np-remind code { background: #fff; color: #333; padding: 2px 6px; border-radius: var(--r-sm); word-break: break-all; }
@@ -1493,6 +1503,51 @@ details.round-section:not([open]) > summary.round-header::after { transform: rot
     margin-top: 1rem;
     border: 2px solid #ddd;
 }
+/* Φωτογραφίες είδησης (30/11/2026 β΄). ΠΡΙΝ: μία εικόνα σε όλο το πλάτος, κομμένη στα 400 px
+   (στον υπολογιστή μια κάθετη φωτό γινόταν λωρίδα από τη μέση της). ΤΩΡΑ:
+   - μία φωτό: ΟΛΟΚΛΗΡΗ στο κέντρο, με απλό ουδέτερο φόντο στα πλάγια
+   - δύο ή περισσότερες: ψηφιδωτό σαν Facebook (μεγάλη αριστερά, μικρές δεξιά, «+N» στην 4η)
+   Πάτημα σε φωτό → μεγάλη προβολή (η ίδια με το Gallery), με ‹ › ανάμεσα στις φωτό της είδησης. */
+.news-photos { margin-top: 1rem; background: #eceeea; border-radius: var(--r-md); overflow: hidden;
+               display: flex; justify-content: center; }
+.news-item.collapsed .news-photos { display: none; }
+.np-grid { display: grid; gap: 3px; width: 100%; max-width: 760px; aspect-ratio: 4 / 3; }
+.np-cell { position: relative; display: block; margin: 0; padding: 0; border: 0; min-width: 0; min-height: 0;
+           overflow: hidden; background: #d9ddd7; cursor: zoom-in; font: inherit; }
+.np-cell img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+.np-cell:hover img { transform: scale(1.03); }
+.np-cell:focus-visible { outline: 3px solid var(--accent-color); outline-offset: -3px; }
+.np-more { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+           background: rgba(0, 0, 0, .52); color: #fff; font-size: 1.9rem; font-weight: 800; pointer-events: none; }
+/* μία: ολόκληρη, χωρίς κόψιμο */
+.np-n1 .np-grid { display: block; width: auto; max-width: 100%; aspect-ratio: auto; }
+.np-n1 .np-cell { background: transparent; margin: 0 auto; }
+.np-n1 .np-cell img { width: auto; height: auto; max-width: 100%; max-height: min(560px, 75vh); object-fit: contain; }
+.np-n1 .np-cell:hover img { transform: none; }
+/* δύο: δίπλα-δίπλα */
+.np-n2 .np-grid { grid-template-columns: 1fr 1fr; }
+/* τρεις και πάνω: μεγάλη αριστερά, 2 ή 3 μικρές δεξιά */
+.np-n3 .np-grid { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
+.np-n4 .np-grid { grid-template-columns: 2fr 1fr; grid-template-rows: repeat(3, 1fr); }
+.np-n3 .np-cell:first-child, .np-n4 .np-cell:first-child { grid-row: 1 / -1; }
+.np-cell.np-hide { display: none; }
+@media (prefers-color-scheme: dark) {
+    .news-photos { background: #1b1d1b; }
+    .np-cell { background: #2c302c; }
+    .np-n1 .np-cell { background: transparent; }
+}
+/* Admin: προεπισκόπηση πολλών φωτογραφιών στη φόρμα νέας είδησης */
+.nf-photos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: .8rem; }
+.nf-photos .nf-ph { position: relative; width: 96px; height: 96px; border-radius: var(--r-sm); overflow: hidden;
+                    border: 2px solid #ddd; background: #eee; }
+.nf-photos .nf-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.nf-photos .nf-ph button { position: absolute; top: 3px; right: 3px; width: 26px; height: 26px; border-radius: 50%;
+                           border: 0; background: rgba(0,0,0,.65); color: #fff; font-size: .8rem; cursor: pointer; line-height: 26px; padding: 0; }
+.nf-photos .nf-ph .nf-num { position: absolute; left: 4px; bottom: 3px; background: rgba(0,0,0,.6); color: #fff;
+                            font-size: .7rem; padding: 0 5px; border-radius: 8px; }
+.nf-photos .nf-ph.big { border-color: var(--primary-color); }
+.nf-note { width: 100%; font-size: .78rem; color: #666; }
+@media (prefers-color-scheme: dark) { .nf-note { color: #aaa; } .nf-photos .nf-ph { border-color: #444; background: #333; } }
         .no-news {
             text-align: center;
             padding: 3rem;
@@ -5084,16 +5139,13 @@ function showToast(message, type = 'success') {
 </div>
 
 <div class="form-group">
-    <label>Φωτογραφία (Προαιρετικό):</label>
+    <label>Φωτογραφίες (Προαιρετικό · μία ή περισσότερες):</label>
     <div class="file-input-wrapper">
-        <input type="file" id="newsPhoto" accept="image/*" onchange="previewNewsPhoto(event)">
-        <label for="newsPhoto" class="file-input-label">📷 Επιλογή Φωτογραφίας</label>
+        <input type="file" id="newsPhoto" accept="image/*" multiple onchange="previewNewsPhoto(event)">
+        <label for="newsPhoto" class="file-input-label">📷 Επιλογή Φωτογραφιών</label>
     </div>
-    <div id="newsPhotoPreview" style="margin-top: 1rem; display: none;">
-        <img id="newsPhotoPreviewImg" style="max-width: 100%; max-height: 300px; border-radius: var(--r-md); border: 2px solid #ddd;">
-        <button class="btn btn-danger btn-small" onclick="removeNewsPhoto()" style="margin-top: 0.5rem;">🗑️ Αφαίρεση Φωτογραφίας</button>
-        <div id="photoUploadReminder"></div>
-    </div>
+    <div id="newsPhotoPreview" class="nf-photos" hidden></div>
+    <div id="photoUploadReminder"></div>
 </div>
 
 <div class="modal-buttons">
@@ -5104,7 +5156,7 @@ function showToast(message, type = 'success') {
                 <div style="margin-top: 1.5rem;">
                     <label style="font-weight: 600; margin-bottom: 0.5rem; display: block;">Τρέχουσες Ειδήσεις:</label>
                     <div id="newsPhotoEditReminder" aria-live="polite"></div>
-                    <input type="file" id="newsPhotoEdit" accept="image/*" hidden onchange="onNewsPhotoEdit(event)">
+                    <input type="file" id="newsPhotoEdit" accept="image/*" multiple hidden onchange="onNewsPhotoEdit(event)">
                     <div id="newsList" class="roster-list"></div>
                 </div>
 
@@ -7368,9 +7420,21 @@ function deletePlayer(playerName) {
 }
 
         // ===== ΔΙΑΧΕΙΡΙΣΗ ΝΕΩΝ - ΕΙΔΗΣΕΩΝ =====
-        let newsPhotoBase64 = null;   // μόνο για την προεπισκόπηση
-let newsPhotoPath   = null;   // η διαδρομή που μπαίνει στο JSON
-let newsPhotoBlob   = null;   // το αρχείο, για (ξανα)κατέβασμα
+        // Φωτογραφίες της φόρμας «νέα είδηση» (30/11/2026 β΄: μία ή περισσότερες).
+// [{ path, blob, url }] με τη σειρά που μπαίνουν· η 1η είναι η μεγάλη του ψηφιδωτού.
+const newsFormPhotos = [];
+const NEWS_PHOTO_MAX = 20;    // ανά είδηση· το repo ας μη φουσκώνει από μια βιαστική επιλογή 200 φωτό
+
+// Στο JSON το "photo" είναι κείμενο όταν είναι μία (όπως πάντα, οι παλιές ειδήσεις δεν αλλάζουν)
+// και λίστα όταν είναι δύο ή περισσότερες. Ίδια λογική με το "video" (27/11 β΄).
+function newsPhotoList(item) {
+    const p = item && item.photo;
+    return (Array.isArray(p) ? p : (p ? [p] : [])).filter(x => typeof x === 'string' && x);
+}
+function setNewsPhotoList(item, list) {
+    if (!list.length) delete item.photo;
+    else item.photo = list.length === 1 ? list[0] : list.slice();
+}
 
 // Συμπίεση εικόνας πριν το base64.
 // ΠΡΙΝ: μια φωτό 5MB γινόταν ~6.7MB κείμενο και γέμιζε μόνη της τη μνήμη.
@@ -7407,41 +7471,72 @@ function compressImage(file) {
 }
 
 async function previewNewsPhoto(event) {
-    const file = event.target.files[0];
-    if (!file) return;
+    const files = [...(event.target.files || [])];
+    event.target.value = '';                     // για να ξαναδιαλέξεις την ίδια, αν χρειαστεί
+    if (!files.length) return;
+    const r = await preparePhotos(files, NEWS_PHOTO_MAX - newsFormPhotos.length);
+    r.ok.forEach(p => newsFormPhotos.push({ ...p, url: URL.createObjectURL(p.blob) }));
+    renderNewsFormPhotos();
+    renderPhotoReminder();
+    photoBatchToast(r, 'έτοιμ');
+}
 
-    if (!file.type.startsWith('image/')) {
-        showToast('Παρακαλώ επίλεξε μόνο εικόνες!', 'error');
-        event.target.value = '';
-        return;
+// Συμπίεση + όνομα + ΑΜΕΣΟ κατέβασμα για κάθε αρχείο (ώστε να είναι ασφαλές στον υπολογιστή
+// ακόμα κι αν κλείσεις τη σελίδα κατά λάθος). Γυρίζει { ok:[{path, blob}], bad, big, over, kbIn, kbOut }.
+async function preparePhotos(files, room) {
+    const out = { ok: [], bad: 0, big: 0, over: 0, kbIn: 0, kbOut: 0 };
+    for (const file of files) {
+        if (!file.type.startsWith('image/')) { out.bad++; continue; }
+        if (file.size > 12 * 1024 * 1024)    { out.big++; continue; }
+        if (out.ok.length >= room)           { out.over++; continue; }
+        try {
+            const blob = dataUrlToBlob(await compressImage(file));
+            const path = freePhotoPath(out.ok.map(p => p.path));
+            out.ok.push({ path, blob });
+            out.kbIn += file.size / 1024; out.kbOut += blob.size / 1024;
+            downloadBlob(blob, path.split('/').pop());
+            // μικρή ανάσα ανάμεσα στα κατεβάσματα: ο Chrome αλλιώς «τρώει» κάποια
+            if (files.length > 1) await new Promise(res => setTimeout(res, 350));
+        } catch (err) {
+            console.error(err);
+            out.bad++;
+        }
     }
+    return out;
+}
 
-    if (file.size > 12 * 1024 * 1024) {
-        showToast('Η φωτογραφία είναι υπερβολικά μεγάλη (>12MB).', 'error');
-        event.target.value = '';
-        return;
-    }
+function photoBatchToast(r, verb) {
+    const n = r.ok.length;
+    const msgs = [];
+    if (n === 1) msgs.push(`Φωτογραφία ${verb}η: ${Math.round(r.kbIn)} KB → ${Math.round(r.kbOut)} KB. Κατέβηκε το αρχείο.`);
+    else if (n > 1) msgs.push(`${n} φωτογραφίες ${verb}ες (${Math.round(r.kbIn / 1024 * 10) / 10} MB → ${Math.round(r.kbOut)} KB). Κατέβηκαν τα αρχεία.`);
+    if (r.bad)  msgs.push(`${r.bad} δεν είναι εικόνα ή δεν διαβάστηκε.`);
+    if (r.big)  msgs.push(`${r.big} πάνω από 12 MB.`);
+    if (r.over) msgs.push(`${r.over} περίσσεψαν (όριο ${NEWS_PHOTO_MAX} ανά είδηση).`);
+    if (msgs.length) showToast(msgs.join(' '), n ? undefined : 'error');
+}
 
-    try {
-        newsPhotoBase64 = await compressImage(file);
-        newsPhotoBlob   = dataUrlToBlob(newsPhotoBase64);
-        newsPhotoPath   = buildPhotoPath();
+function renderNewsFormPhotos() {
+    const box = document.getElementById('newsPhotoPreview');
+    if (!box) return;
+    box.hidden = !newsFormPhotos.length;
+    box.innerHTML = newsFormPhotos.map((p, i) => `
+        <div class="nf-ph${i === 0 && newsFormPhotos.length > 1 ? ' big' : ''}">
+            <img src="${p.url}" alt="">
+            <span class="nf-num">${i + 1}</span>
+            <button type="button" onclick="removeNewsFormPhoto(${i})" title="Αφαίρεση" aria-label="Αφαίρεση φωτογραφίας ${i + 1}">✕</button>
+        </div>`).join('')
+        + (newsFormPhotos.length > 1
+            ? `<div class="nf-note">Η 1η (πράσινο πλαίσιο) βγαίνει μεγάλη στο ψηφιδωτό. Μπορείς να διαλέξεις κι άλλες· μπαίνουν από πίσω.</div>` : '');
+}
 
-        document.getElementById('newsPhotoPreview').style.display = 'block';
-        document.getElementById('newsPhotoPreviewImg').src = newsPhotoBase64;
-
-        // Κατεβαίνει ΑΜΕΣΩΣ, ώστε το αρχείο να είναι ασφαλές στον υπολογιστή
-        // ακόμα κι αν κλείσεις τη σελίδα κατά λάθος.
-        downloadPhotoFile();
-        renderPhotoReminder();
-
-        const kb = Math.round(newsPhotoBlob.size / 1024);
-        showToast(`Φωτογραφία έτοιμη: ${Math.round(file.size/1024)} KB → ${kb} KB. Κατέβηκε το αρχείο.`);
-    } catch (err) {
-        console.error(err);
-        showToast('Πρόβλημα στην επεξεργασία της εικόνας.', 'error');
-        event.target.value = '';
-    }
+function removeNewsFormPhoto(i) {
+    const p = newsFormPhotos[i];
+    if (!p) return;
+    URL.revokeObjectURL(p.url);
+    newsFormPhotos.splice(i, 1);
+    renderNewsFormPhotos();
+    renderPhotoReminder();
 }
 
 // Όνομα αρχείου με χρονοσφραγίδα — δεν συγκρούεται ποτέ με άλλο
@@ -7460,39 +7555,33 @@ function dataUrlToBlob(dataUrl) {
     return new Blob([arr], { type: mime });
 }
 
-function downloadPhotoFile() {
-    if (!newsPhotoBlob || !newsPhotoPath) return;
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(newsPhotoBlob);
-    a.download = newsPhotoPath.split('/').pop();
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+function downloadFormPhoto(i) {
+    const p = newsFormPhotos[i];
+    if (p) downloadBlob(p.blob, p.path.split('/').pop());
 }
 
-// Κίτρινη υπενθύμιση με το ακριβές όνομα αρχείου
+// Κίτρινη υπενθύμιση με τα ακριβή ονόματα αρχείων
 function renderPhotoReminder() {
     const box = document.getElementById('photoUploadReminder');
     if (!box) return;
-    if (!newsPhotoPath) { box.innerHTML = ''; return; }
+    if (!newsFormPhotos.length) { box.innerHTML = ''; return; }
+    const many = newsFormPhotos.length > 1;
     box.innerHTML = `
-        <div style="background:#fff8e1; border-left:4px solid #f9a825; padding:10px; font-size:0.82rem; margin-top:8px;">
-            <strong>📤 Μην ξεχάσεις να το ανεβάσεις στο GitHub:</strong><br>
-            <code style="background:#fff; padding:2px 6px; border-radius:var(--r-sm); display:inline-block; margin:4px 0;">${esc(newsPhotoPath)}</code><br>
-            Βάλ' το στον φάκελο <code>photos/</code> μαζί με το <code>olympos-backup.json</code>, στο ίδιο commit.
-            <button class="btn btn-small" style="margin-top:6px;" onclick="downloadPhotoFile()">⬇️ Ξανακατέβασέ το</button>
+        <div class="np-remind" style="margin-top:8px;">
+            <strong>📤 Μην ξεχάσεις να ${many ? 'τα' : 'το'} ανεβάσεις στο GitHub:</strong>
+            <ul>${newsFormPhotos.map((p, i) => `<li><code>${esc(p.path)}</code>
+                <button class="btn btn-small" onclick="downloadFormPhoto(${i})" title="Ξανακατέβασέ το" aria-label="Ξανακατέβασε το ${esc(p.path)}">⬇️</button></li>`).join('')}</ul>
+            Στον φάκελο <code>photos/</code>, μαζί με το <code>olympos-backup.json</code>, στο ίδιο commit.
         </div>`;
 }
 
 function removeNewsPhoto() {
-    newsPhotoBase64 = null;
-    newsPhotoPath   = null;
-    newsPhotoBlob   = null;
+    newsFormPhotos.forEach(p => URL.revokeObjectURL(p.url));
+    newsFormPhotos.length = 0;
+    const inp = document.getElementById('newsPhoto');
+    if (inp) inp.value = '';
+    renderNewsFormPhotos();
     renderPhotoReminder();
-    document.getElementById('newsPhoto').value = '';
-    document.getElementById('newsPhotoPreview').style.display = 'none';
-    document.getElementById('newsPhotoPreviewImg').src = '';
 }
     // ===== Βίντεο YouTube στις ειδήσεις =====
     // Δέχεται κάθε μορφή link: youtu.be/…, youtube.com/watch?v=…, /shorts/…, /live/…, /embed/…
@@ -7652,30 +7741,35 @@ function removeNewsPhoto() {
             </div>`;
     }
 
-    // ===== Admin: φωτογραφία σε είδηση που υπάρχει ήδη (27/11/2026) =====
+    // ===== Admin: φωτογραφίες σε είδηση που υπάρχει ήδη (27/11/2026, πολλές από 30/11/2026 β΄) =====
     // Κρατά ημερομηνία, θέση στη λίστα, link κοινοποίησης και likes (ίδιο id).
-    // Ίδια συμπίεση με τις νέες ειδήσεις· το αρχείο κατεβαίνει αμέσως για το photos/ του GitHub.
-    let newsPhotoEditId  = null;   // σε ποια είδηση πάει η φωτογραφία που διαλέγεται
-    let newsPhotoPanelId = null;   // ποια είδηση έχει ανοιχτό το «Αλλαγή / Αφαίρεση»
+    // Ίδια συμπίεση με τις νέες ειδήσεις· τα αρχεία κατεβαίνουν αμέσως για το photos/ του GitHub.
+    // Χωρίς φωτό: κατευθείαν επιλογή (μία ή πολλές). Με φωτό: πλαίσιο με όλες (➕ / ⬆️ / 🔄 / 🗑️).
+    let newsPhotoEditId  = null;   // σε ποια είδηση πάνε οι φωτογραφίες που διαλέγονται
+    let newsPhotoEditIdx = -1;     // -1 = προσθήκη στο τέλος, αλλιώς αντικατάσταση αυτής της θέσης
+    let newsPhotoPanelId = null;   // ποια είδηση έχει ανοιχτό το πλαίσιο
     const pendingEditPhotos = [];  // [{ path, blob, title, old }] για την κίτρινη υπενθύμιση
 
     function findNews(id) { return (data.news || []).find(n => String(n.id) === String(id)); }
+    function allNewsPhotoPaths() { return (data.news || []).flatMap(newsPhotoList); }
 
     function setNewsPhoto(id) {
         const item = findNews(id);
         if (!item) return;
-        if (item.photo) {           // έχει ήδη: δείξε τη και ρώτα αλλαγή ή αφαίρεση
+        if (newsPhotoList(item).length) {   // έχει ήδη: δείξε τις όλες
             newsPhotoPanelId = (newsPhotoPanelId === String(id)) ? null : String(id);
             updateNewsList();
             return;
         }
-        pickNewsPhoto(id);          // δεν έχει: κατευθείαν επιλογή
+        pickNewsPhoto(id, -1);              // δεν έχει: κατευθείαν επιλογή
     }
 
-    function pickNewsPhoto(id) {
+    function pickNewsPhoto(id, idx) {
         const inp = document.getElementById('newsPhotoEdit');
         if (!inp) return;
-        newsPhotoEditId = String(id);
+        newsPhotoEditId  = String(id);
+        newsPhotoEditIdx = (typeof idx === 'number') ? idx : -1;
+        inp.multiple = newsPhotoEditIdx < 0;      // αλλαγή = μία, προσθήκη = όσες θες
         inp.value = '';
         inp.click();
     }
@@ -7690,63 +7784,81 @@ function removeNewsPhoto() {
         setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     }
 
-    // Όνομα που δεν το έχει ήδη άλλη φωτογραφία (δύο φωτό στο ίδιο δευτερόλεπτο → «-2»)
-    function freePhotoPath() {
-        const taken = new Set([...(data.news || []).map(n => n.photo), ...pendingEditPhotos.map(p => p.path), newsPhotoPath]);
+    // Όνομα που δεν το έχει ήδη άλλη φωτογραφία (πολλές στο ίδιο δευτερόλεπτο → «-2», «-3»…)
+    function freePhotoPath(extra) {
+        const taken = new Set([...allNewsPhotoPaths(), ...pendingEditPhotos.map(p => p.path),
+                               ...newsFormPhotos.map(p => p.path), ...(extra || [])]);
         const base = buildPhotoPath();
         let path = base, k = 2;
         while (taken.has(path)) path = base.replace(/\.jpg$/, `-${k++}.jpg`);
         return path;
     }
 
-    async function onNewsPhotoEdit(event) {
-        const file = event.target.files && event.target.files[0];
-        const item = findNews(newsPhotoEditId);
-        event.target.value = '';
-        newsPhotoEditId = null;
-        if (!file || !item) return;
-
-        if (!file.type.startsWith('image/')) { showToast('Παρακαλώ επίλεξε μόνο εικόνες!', 'error'); return; }
-        if (file.size > 12 * 1024 * 1024) { showToast('Η φωτογραφία είναι υπερβολικά μεγάλη (>12MB).', 'error'); return; }
-
-        try {
-            const b64  = await compressImage(file);
-            const blob = dataUrlToBlob(b64);
-            const path = freePhotoPath();
-            const old  = item.photo || null;
-
-            item.photo = path;
-            if (!saveData(data)) { if (old) item.photo = old; else delete item.photo; return; }
-
-            downloadBlob(blob, path.split('/').pop());
-            forgetPendingPhoto(old);
-            const oldFile = (old && !old.startsWith('data:') && !(data.news || []).some(n => n.photo === old)) ? old : null;
-            pendingEditPhotos.push({ path, blob, title: item.title, old: oldFile });
-
-            newsPhotoPanelId = null;
-            displayNews();
-            updateNewsList();
-            renderEditPhotoReminder();
-            showToast(`Φωτογραφία ${old ? 'άλλαξε' : 'μπήκε'} στην είδηση: ${Math.round(file.size / 1024)} KB → ${Math.round(blob.size / 1024)} KB. Κατέβηκε το αρχείο.`);
-        } catch (err) {
-            console.error(err);
-            showToast('Δεν διαβάστηκε η φωτογραφία: ' + err.message, 'error');
-        }
+    // Το παλιό αρχείο μπορεί να σβηστεί από το GitHub μόνο αν δεν το χρησιμοποιεί άλλη είδηση
+    function orphanPhoto(path) {
+        return (path && !path.startsWith('data:') && !allNewsPhotoPaths().includes(path)) ? path : null;
     }
 
-    function removePhotoFromNews(id) {
-        const item = findNews(id);
-        if (!item || !item.photo) return;
-        if (!confirm('Να φύγει η φωτογραφία από την είδηση;\n«' + item.title + '»')) return;
-        const old = item.photo;
-        delete item.photo;
-        if (!saveData(data)) { item.photo = old; return; }
+    async function onNewsPhotoEdit(event) {
+        const files = [...(event.target.files || [])];
+        const item = findNews(newsPhotoEditId);
+        const idx  = newsPhotoEditIdx;
+        event.target.value = '';
+        newsPhotoEditId = null; newsPhotoEditIdx = -1;
+        if (!files.length || !item) return;
+
+        const list = newsPhotoList(item);
+        const replacing = idx >= 0 && idx < list.length;
+        const r = await preparePhotos(replacing ? files.slice(0, 1) : files,
+                                      replacing ? 1 : NEWS_PHOTO_MAX - list.length);
+        if (!r.ok.length) { photoBatchToast(r, ''); return; }
+
+        const backup = item.photo;
+        const old = replacing ? list[idx] : null;
+        if (replacing) list[idx] = r.ok[0].path;
+        else list.push(...r.ok.map(p => p.path));
+        setNewsPhotoList(item, list);
+        if (saveData(data) === false) { if (backup !== undefined) item.photo = backup; else delete item.photo; return; }
+
         forgetPendingPhoto(old);
-        newsPhotoPanelId = null;
+        const oldFile = orphanPhoto(old);
+        r.ok.forEach((p, k) => pendingEditPhotos.push({ path: p.path, blob: p.blob, title: item.title, old: k === 0 ? oldFile : null }));
+
+        newsPhotoPanelId = list.length > 1 || replacing ? String(item.id) : null;
         displayNews();
         updateNewsList();
         renderEditPhotoReminder();
-        showToast('Η φωτογραφία αφαιρέθηκε. Μην ξεχάσεις Export!');
+        photoBatchToast(r, replacing ? 'άλλαξ' : (list.length > r.ok.length ? 'προστέθηκ' : 'μπήκ'));
+    }
+
+    function removePhotoFromNews(id, idx) {
+        const item = findNews(id);
+        const list = newsPhotoList(item);
+        if (!item || !list[idx]) return;
+        if (!confirm(`Να φύγει ${list.length > 1 ? 'η ' + (idx + 1) + 'η φωτογραφία' : 'η φωτογραφία'} από την είδηση;\n«${item.title}»`)) return;
+        const backup = item.photo;
+        const [old] = list.splice(idx, 1);
+        setNewsPhotoList(item, list);
+        if (saveData(data) === false) { item.photo = backup; return; }
+        forgetPendingPhoto(old);
+        if (!list.length) newsPhotoPanelId = null;
+        displayNews();
+        updateNewsList();
+        renderEditPhotoReminder();
+        showToast(list.length ? `Έμεινε${list.length > 1 ? 'ν' : ''} ${list.length} φωτογραφί${list.length > 1 ? 'ες' : 'α'}. Μην ξεχάσεις Export!`
+                              : 'Η φωτογραφία αφαιρέθηκε. Μην ξεχάσεις Export!');
+    }
+
+    function moveNewsPhotoUp(id, idx) {
+        const item = findNews(id);
+        const list = newsPhotoList(item);
+        if (!item || idx < 1 || !list[idx]) return;
+        const backup = item.photo;
+        [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]];
+        setNewsPhotoList(item, list);
+        if (saveData(data) === false) { item.photo = backup; return; }
+        displayNews();
+        updateNewsList();
     }
 
     // Φωτογραφία που μόλις ανέβηκε εδώ και αντικαταστάθηκε/σβήστηκε: δεν χρειάζεται πια ανέβασμα
@@ -7781,16 +7893,74 @@ function removeNewsPhoto() {
     function closeNewsPhotoPanel() { newsPhotoPanelId = null; updateNewsList(); }
 
     function newsPhotoPanelHTML(item) {
-        const sid = esc(item.id);
-        return `<div class="np-panel">
-                <img src="${esc(item.photo)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'), {textContent: '⚠️ δεν φαίνεται (λείπει το αρχείο;)'}))">
-                <div class="np-txt">Η είδηση έχει ήδη φωτογραφία.</div>
+        const sid = esc(item.id), list = newsPhotoList(item);
+        const rows = list.map((src, i) => `
+            <div class="nv-row">
+                <img src="${esc(src)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'), {className: 'np-miss', textContent: '⚠️ λείπει'}))">
+                <div class="np-txt"><strong>${i + 1}.</strong> ${i === 0 && list.length > 1 ? 'η μεγάλη' : ''}
+                    ${src.startsWith('data:') ? '<br><small>παλιά (μέσα στο JSON)</small>' : `<br><small>${esc(src.split('/').pop())}</small>`}</div>
                 <div class="np-btns">
-                    <button class="btn btn-secondary btn-small" data-id="${sid}" onclick="pickNewsPhoto(this.dataset.id)">🔄 Αλλαγή</button>
-                    <button class="btn btn-danger btn-small" data-id="${sid}" onclick="removePhotoFromNews(this.dataset.id)">🗑️ Αφαίρεση</button>
+                    ${i > 0 ? `<button class="btn btn-secondary btn-small" data-id="${sid}" onclick="moveNewsPhotoUp(this.dataset.id, ${i})" title="Πιο μπροστά" aria-label="Πιο μπροστά">⬆️</button>` : ''}
+                    <button class="btn btn-secondary btn-small" data-id="${sid}" onclick="pickNewsPhoto(this.dataset.id, ${i})" title="Αλλαγή" aria-label="Αλλαγή φωτογραφίας ${i + 1}">🔄</button>
+                    <button class="btn btn-danger btn-small" data-id="${sid}" onclick="removePhotoFromNews(this.dataset.id, ${i})" title="Αφαίρεση" aria-label="Αφαίρεση φωτογραφίας ${i + 1}">🗑️</button>
+                </div>
+            </div>`).join('');
+        return `<div class="nv-panel np-list">${rows}
+                <div class="nv-foot">
+                    ${list.length < NEWS_PHOTO_MAX
+                        ? `<button class="btn btn-secondary btn-small" data-id="${sid}" onclick="pickNewsPhoto(this.dataset.id, -1)">➕ Προσθήκη φωτογραφιών</button>`
+                        : `<span>Όριο ${NEWS_PHOTO_MAX} φωτογραφίες.</span>`}
                     <button class="btn btn-small" onclick="closeNewsPhotoPanel()" aria-label="Κλείσιμο">✕</button>
                 </div>
             </div>`;
+    }
+
+    // ===== Φωτογραφίες είδησης στη σελίδα (Νέα και Ιστορικό) =====
+    // Μία: ολόκληρη. Δύο+: ψηφιδωτό. Πάτημα → μεγάλη προβολή με ‹ › (η ίδια με το Gallery).
+    // Όλα τα κουτάκια μπαίνουν στη σελίδα (τα πέρα από το 4ο κρυφά), ώστε η μεγάλη προβολή να τα βρίσκει
+    // όλα από το ίδιο το ψηφιδωτό, χωρίς να ξέρει από ποια σεζόν ή σελίδα ήρθαν.
+    function newsPhotosHTML(item, seasonLabel) {
+        const list = newsPhotoList(item);
+        if (!list.length) return '';
+        const n = list.length;
+        const cells = list.map((src, i) => `<button type="button" class="np-cell${i > 3 ? ' np-hide' : ''}" data-src="${esc(src)}"
+                aria-label="Φωτογραφία${n > 1 ? ' ' + (i + 1) + ' από ' + n : ''}: μεγάλη προβολή"
+                onclick="event.stopPropagation(); openNewsPhotoBox(this)"><img src="${esc(src)}" alt="" loading="lazy"
+                onerror="newsPhotoFailed(this)">${i === 3 && n > 4 ? `<span class="np-more" aria-hidden="true">+${n - 4}</span>` : ''}</button>`).join('');
+        return `<div class="news-photos ${newsPhotosClass(n)}" data-title="${esc(item.title || '')}" data-date="${esc(item.date || '')}"
+                     data-season="${esc(seasonLabel || '')}"><div class="np-grid">${cells}</div></div>`;
+    }
+    function newsPhotosClass(n) { return 'np-n' + Math.min(n, 4); }
+
+    // Κρύβει όσα περισσεύουν από τα 4 και βάζει «+N» στο 4ο. Ξανατρέχει αν χαθεί κάποιο αρχείο.
+    function layoutNewsPhotos(wrap) {
+        if (!wrap) return;
+        const cells = [...wrap.querySelectorAll('.np-cell')];
+        if (!cells.length) { wrap.remove(); return; }
+        wrap.className = 'news-photos ' + newsPhotosClass(cells.length);
+        cells.forEach((c, i) => {
+            c.classList.toggle('np-hide', i > 3);
+            const more = c.querySelector('.np-more');
+            if (more) more.remove();
+            if (i === 3 && cells.length > 4)
+                c.insertAdjacentHTML('beforeend', `<span class="np-more" aria-hidden="true">+${cells.length - 4}</span>`);
+        });
+    }
+    // Αρχείο που λείπει από το GitHub: το κουτάκι φεύγει και το ψηφιδωτό ξαναστήνεται
+    function newsPhotoFailed(img) {
+        const cell = img.closest('.np-cell'), wrap = img.closest('.news-photos');
+        if (cell) cell.remove();
+        layoutNewsPhotos(wrap);
+    }
+    function openNewsPhotoBox(btn) {
+        const wrap = btn && btn.closest('.news-photos');
+        if (!wrap || typeof openMediaBox !== 'function') return;
+        const cells = [...wrap.querySelectorAll('.np-cell')];
+        mediaList = cells.map((c, i) => ({
+            type: 'photo', src: c.dataset.src, title: wrap.dataset.title || '', date: wrap.dataset.date || '',
+            season: { label: wrap.dataset.season || '', file: null }, fromNews: true, pi: i, pn: cells.length
+        }));
+        openMediaBox(Math.max(0, cells.indexOf(btn)));
     }
 
     async function displayNews() {
@@ -7841,13 +8011,9 @@ function removeNewsPhoto() {
             day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'
         });
         
-        let imageHTML = '';
-        if (newsItem.photo) {
-            // Δέχεται και base64 (παλιές ειδήσεις) και διαδρομή αρχείου (νέες).
-            // Αν το αρχείο λείπει, η εικόνα κρύβεται αντί να δείχνει σπασμένο εικονίδιο.
-            imageHTML = `<img src="${esc(newsItem.photo)}" class="news-image" alt="Φωτογραφία είδησης"
-                              loading="lazy" onerror="this.style.display='none';">`;
-        }
+        // Μία ή πολλές (30/11/2026 β΄). Δέχεται και base64 (παλιές ειδήσεις) και διαδρομή αρχείου.
+        // Αν ένα αρχείο λείπει, το κουτάκι του φεύγει αντί να δείχνει σπασμένο εικονίδιο.
+        const imageHTML = newsPhotosHTML(newsItem, newsItem.season || SEASON.season);
 
         const likes = newsItem.id in allLikes ? (allLikes[newsItem.id] || 0) : '';
         const hasLiked = likedHere(newsItem.id);
@@ -7920,12 +8086,17 @@ function removeNewsPhoto() {
     content: content,
     date: new Date().toISOString(),
     season: SEASON.season,
-    photo: newsPhotoPath,
     ...(video ? { video } : {})
 };
+            // μία φωτό → κείμενο (όπως πάντα), δύο ή περισσότερες → λίστα
+            setNewsPhotoList(newsItem, newsFormPhotos.map(p => p.path));
 
             data.news.push(newsItem);
             saveData(data);
+            // Η υπενθύμιση ανεβάσματος ΜΕΝΕΙ μετά την προσθήκη (ΠΡΙΝ έσβηνε μαζί με τη φόρμα,
+            // πριν ανέβουν τα αρχεία). Πάει πάνω από τις «Τρέχουσες Ειδήσεις».
+            newsFormPhotos.forEach(p => pendingEditPhotos.push({ path: p.path, blob: p.blob, title: title, old: null }));
+            renderEditPhotoReminder();
             displayNews();
             updateNewsList();
             clearNewsForm();
@@ -7974,13 +8145,13 @@ function removeNewsPhoto() {
                 
                 div.innerHTML = `
                     <div>
-                        <strong>${newsItem.photo ? '📷 ' : ''}${newsVideoList(newsItem).length > 1 ? '🎬×' + newsVideoList(newsItem).length + ' ' : (newsVideoList(newsItem).length ? '🎬 ' : '')}${esc(newsItem.title)}</strong><br>
+                        <strong>${newsPhotoList(newsItem).length > 1 ? '📷×' + newsPhotoList(newsItem).length + ' ' : (newsPhotoList(newsItem).length ? '📷 ' : '')}${newsVideoList(newsItem).length > 1 ? '🎬×' + newsVideoList(newsItem).length + ' ' : (newsVideoList(newsItem).length ? '🎬 ' : '')}${esc(newsItem.title)}</strong><br>
                         <span style="color: #666; font-size: 0.85rem;">${esc(shortContent)}</span>
                     </div>
                     <div style="display:flex; gap:6px; flex:none;">
                         <button class="btn btn-secondary btn-small" data-id="${esc(newsItem.id)}" onclick="setNewsPhoto(this.dataset.id)"
-                                title="${newsItem.photo ? 'Αλλαγή ή αφαίρεση φωτογραφίας' : 'Προσθήκη φωτογραφίας'}"
-                                aria-label="${newsItem.photo ? 'Αλλαγή ή αφαίρεση φωτογραφίας' : 'Προσθήκη φωτογραφίας'}">📷</button>
+                                title="${newsPhotoList(newsItem).length ? 'Φωτογραφίες της είδησης (προσθήκη, σειρά, αλλαγή, αφαίρεση)' : 'Προσθήκη φωτογραφιών'}"
+                                aria-label="${newsPhotoList(newsItem).length ? 'Φωτογραφίες της είδησης' : 'Προσθήκη φωτογραφιών'}">📷</button>
                         <button class="btn btn-secondary btn-small" data-id="${esc(newsItem.id)}" onclick="setNewsVideo(this.dataset.id)"
                                 title="${newsVideoList(newsItem).length ? 'Βίντεο της είδησης (προσθήκη, σειρά, αφαίρεση)' : 'Προσθήκη βίντεο YouTube'}"
                                 aria-label="${newsVideoList(newsItem).length ? 'Βίντεο της είδησης' : 'Προσθήκη βίντεο YouTube'}">🎬</button>
@@ -7988,7 +8159,7 @@ function removeNewsPhoto() {
                     </div>
                 `;
                 container.appendChild(div);
-                if (newsItem.photo && newsPhotoPanelId === String(newsItem.id)) {
+                if (newsPhotoList(newsItem).length && newsPhotoPanelId === String(newsItem.id)) {
                     container.insertAdjacentHTML('beforeend', newsPhotoPanelHTML(newsItem));
                 }
                 if (newsVideoPanelId === String(newsItem.id) && newsVideoList(newsItem).length) {
@@ -9912,9 +10083,7 @@ function renderHistorySeason(d) {
         sorted.forEach(item => {
             const dt = new Date(item.date).toLocaleDateString('el-GR',
                         { day: 'numeric', month: 'long', year: 'numeric' });
-            const img = item.photo
-                ? `<img class="hist-news-img" src="${esc(item.photo)}" loading="lazy"
-                        onerror="this.style.display='none';">` : '';
+            const img = newsPhotosHTML(item, item.season || '');   // μία ή πολλές, όπως στα Νέα
             html += `
               <details class="hist-news">
                 <summary>${esc(item.title)}<div class="hist-news-date">${dt}</div></summary>
@@ -13322,7 +13491,7 @@ function mediaFromNews(news, season) {
     [...(news || [])].sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(n => {
         if (!n) return;
         const base = { newsId: n.id, title: n.title || '', date: n.date, season };
-        if (n.photo) out.push({ ...base, type: 'photo', src: n.photo });
+        newsPhotoList(n).forEach((src, i, all) => out.push({ ...base, type: 'photo', src, pi: i, pn: all.length }));
         newsVideoList(n).forEach((v, i, all) => out.push({ ...base, type: 'video', v, vi: i, vn: all.length }));
     });
     return out;
@@ -13462,11 +13631,12 @@ function showMediaItem() {
             <iframe src="https://www.youtube-nocookie.com/embed/${esc(v.id)}?autoplay=1&rel=0&playsinline=1${st ? '&start=' + st : ''}"
                     title="Βίντεο YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
     }
-    const which = m.type === 'video' && m.vn > 1 ? ` · ${m.vi + 1}ο βίντεο` : '';
+    const which = m.type === 'video' && m.vn > 1 ? ` · ${m.vi + 1}ο βίντεο`
+                : m.type === 'photo' && m.pn > 1 && !m.fromNews ? ` · ${m.pi + 1}η φωτογραφία` : '';
     info.innerHTML = `<h3>${esc(m.title)}</h3>
-        <div class="md-meta">${esc(mediaWhen(m.date))} · ${esc(m.season.label)}${which}</div>
+        <div class="md-meta">${esc(mediaWhen(m.date))}${m.season.label ? ' · ' + esc(m.season.label) : ''}${which}</div>
         <div class="md-actions">
-            <button type="button" class="md-btn gold" onclick="openMediaNews()">📰 Διάβασε την είδηση</button>
+            ${m.fromNews ? '' : `<button type="button" class="md-btn gold" onclick="openMediaNews()">📰 Διάβασε την είδηση</button>`}
             ${m.type === 'video' ? `<a class="md-btn" href="${esc(youtubeWatchUrl(m.v))}" target="_blank" rel="noopener">YouTube ↗</a>` : ''}
         </div>`;
     document.getElementById('mdCount').textContent = mediaList.length > 1 ? `${mediaIdx + 1} / ${mediaList.length}` : '';
