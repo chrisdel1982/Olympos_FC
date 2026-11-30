@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <html lang="el">
 <head>
-    <!-- ΕΚΔΟΣΗ 27/11/2026 β΄ — Δύο (ή περισσότερα) βίντεο YouTube στην ίδια είδηση, το ένα κάτω από το άλλο.
+    <!-- ΕΚΔΟΣΗ 30/11/2026 — Νέα καρτέλα «Gallery» (#media, αρχικά «Φωτο & Βίντεο») μετά τα Νέα: γκαλερί που χτίζεται ΜΟΝΗ ΤΗΣ
+         από τις ειδήσεις (φωτογραφία + βίντεο YouTube), φετινή σεζόν και όλες οι παλιές από το seasons/.
+         Δεν αλλάζει τίποτα στο JSON ούτε στο admin. Φίλτρο Όλα / Βίντεο / Φωτογραφίες, μεγάλη προβολή με
+         ‹ › (και σύρσιμο ή βελάκια), «📰 Διάβασε την είδηση», το «πίσω» του Android κλείνει την προβολή.
+         Οι παλιές σεζόν κατεβαίνουν μόνο όταν ανοίξει η καρτέλα (κοινή cache με το Ιστορικό).
+         Προηγούμενη: 27/11/2026 β΄ — Δύο (ή περισσότερα) βίντεο YouTube στην ίδια είδηση, το ένα κάτω από το άλλο.
          Στο JSON: "video" μένει αντικείμενο όταν είναι ένα (όπως πριν) και γίνεται λίστα [{…},{…}] όταν είναι πολλά.
          Admin: το 🎬 ανοίγει πλαίσιο με τα βίντεο της είδησης (➕ Προσθήκη, ⬆️ σειρά, 🗑️ ανά βίντεο).
          Νέα είδηση: ένα link ανά γραμμή στο πεδίο του βίντεο.
@@ -4652,6 +4657,7 @@ function showToast(message, type = 'success') {
         <li><a href="#fixtures" class="nav-link">Πρόγραμμα</a></li>
         <li><a href="#roster" class="nav-link">Ρόστερ</a></li>
         <li><a href="#news" class="nav-link" onclick="markNewsAsRead()">Νέα <span id="newsBadge" class="notification-badge">NEW</span></a></li>
+        <li><a href="#media" class="nav-link">Gallery</a></li>
         <li><a href="#training" class="nav-link">Προπονήσεις</a></li>
         <li><a href="#history" class="nav-link">Ιστορικό</a></li>
         <li><a href="#admin" class="nav-link admin-link" onclick="openAdminPanel(); return false;">⚙️</a></li>
@@ -4736,6 +4742,16 @@ function showToast(message, type = 'success') {
                     <h2><i class="fa-solid fa-newspaper h-ico" aria-hidden="true"></i>Νέα</h2>
                 </div>
                 <div id="newsContainer"></div>
+            </div>
+        </div>
+
+        <!-- Gallery (30/11/2026): γκαλερί από τις ειδήσεις, όλες οι σεζόν -->
+        <div id="media" class="page">
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-photo-film h-ico" aria-hidden="true"></i>Gallery</h2>
+                </div>
+                <div id="mediaContainer"></div>
             </div>
         </div>
 
@@ -7873,6 +7889,9 @@ function removeNewsPhoto() {
         container.appendChild(div);
     }
     refreshLikeCounts();
+    // Η γκαλερί ακολουθεί τα Νέα (π.χ. μόλις μπήκε φωτογραφία από το admin) όταν είναι ανοιχτή
+    const mediaPage = document.getElementById('media');
+    if (mediaPage && mediaPage.classList.contains('active') && typeof renderMedia === 'function') renderMedia();
 }
         function addNews() {
             const title = document.getElementById('newsTitle').value.trim();
@@ -8005,6 +8024,7 @@ document.querySelectorAll('.nav-link').forEach(link => {
         document.getElementById(targetPage).classList.add('active');
 
         if (targetPage === 'history') initHistory();   // lazy: μόνο εδώ κατεβαίνει
+        if (targetPage === 'media' && typeof renderMedia === 'function') renderMedia();   // 30/11/2026
         // Κρυμμένα στοιχεία δεν έχουν πλάτος: προσαρμογή όταν η καρτέλα γίνει ορατή
         if (targetPage === 'roster') requestAnimationFrame(() => fitJerseyText(document.getElementById('rosterContainer')));
         
@@ -9742,7 +9762,15 @@ async function archiveSeason() {
 let historyIndexLoaded = false;
 const historyCache = {};
 
-async function initHistory() {
+// 30/11/2026: δύο ταυτόχρονες κλήσεις (π.χ. κλικ στο μενού + Αναζήτηση/Gallery) μοιράζονται
+// το ίδιο κατέβασμα. ΠΡΙΝ: η δεύτερη ξανάγραφε τη λίστα και η επιλογή γύριζε σε «— Διάλεξε σεζόν —».
+let historyIndexPromise = null;
+function initHistory() {
+    if (historyIndexLoaded) return Promise.resolve();
+    if (!historyIndexPromise) historyIndexPromise = initHistoryOnce().finally(() => { historyIndexPromise = null; });
+    return historyIndexPromise;
+}
+async function initHistoryOnce() {
     if (historyIndexLoaded) return;
     const sel = document.getElementById('historySeasonSelect');
     try {
@@ -13178,5 +13206,352 @@ const hb = document.querySelector('.hamburger');
 if (hb) hb.addEventListener('click', () => { if (!menu.classList.contains('active')) { const i = $('srchInputM'); if (i.value) { i.value = ''; i.dispatchEvent(new Event('input')); } i.blur(); } });
 })();
 </script>
+<!-- ===== ΦΩΤΟ & ΒΙΝΤΕΟ (30/11/2026) =====
+     Γκαλερί που χτίζεται ΜΟΝΗ ΤΗΣ από τις ειδήσεις: όπου μια είδηση έχει "photo" ή "video",
+     εμφανίζεται εδώ. Φετινή σεζόν από το data.news, παλιές από το seasons/ (κατεβαίνουν μόνο
+     όταν ανοίξει η καρτέλα, κοινή cache με το Ιστορικό). Δεν γράφει τίποτα στα δεδομένα. -->
+<style>
+.md-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+.md-chip { border: 1px solid var(--line); background: var(--surface-chip); color: var(--ink);
+           border-radius: 999px; padding: 6px 14px; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
+.md-chip .md-n { font-weight: 400; color: var(--ink-muted); margin-left: 2px; }
+.md-chip.on { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
+.md-chip.on .md-n { color: rgba(255,255,255,.8); }
+.md-chip:focus-visible { outline: 3px solid var(--accent-color); outline-offset: 2px; }
+.md-season { display: flex; align-items: baseline; gap: 8px; margin: 18px 0 10px; padding-bottom: 6px;
+             border-bottom: 2px solid var(--line); font-family: 'Roboto Condensed', sans-serif;
+             font-size: 1.05rem; font-weight: 700; color: var(--primary-color); }
+.md-season:first-of-type { margin-top: 4px; }
+.md-season small { font-family: 'Inter', sans-serif; font-weight: 400; font-size: .78rem; color: var(--ink-muted); }
+.md-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.md-tile { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left;
+           cursor: pointer; color: var(--ink); font: inherit; }
+/* 8η καρτέλα στο μενού: σε οθόνες 1025–1399px το ⚙️ έπεφτε σε 2η γραμμή· λίγο λιγότερο κενό (2rem → 1.35rem) */
+@media (min-width: 1025px) and (max-width: 1399px) {
+    nav ul li a { padding-left: 1.35rem; padding-right: 1.35rem; }
+}
+.md-thumb { display: block; position: relative; aspect-ratio: 1 / 1; border-radius: var(--r-md); overflow: hidden;
+            background: #1a1a1a; box-shadow: var(--sh-1); transition: transform .2s ease, box-shadow .2s ease; }
+.md-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Shorts: η μικρογραφία του YouTube είναι κάθετο κάδρο μέσα σε 4:3 με μαύρες μπάντες· ζουμ για να γεμίσει */
+.md-tile.is-short .md-thumb img { transform: scale(1.78); }
+.md-tile:hover .md-thumb { transform: translateY(-2px); box-shadow: var(--sh-2); }
+.md-tile:focus-visible { outline: none; }
+.md-tile:focus-visible .md-thumb { outline: 3px solid var(--accent-color); outline-offset: 2px; }
+.md-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+           width: 52px; height: 38px; border-radius: 10px; background: rgba(26, 71, 42, .92);
+           color: #fff; font-size: 1.05rem; line-height: 38px; text-align: center; pointer-events: none; }
+.md-tile:hover .md-play { background: var(--primary-color); }
+.md-tag { position: absolute; left: 8px; top: 8px; background: rgba(0,0,0,.62); color: #fff;
+          font-size: .68rem; font-weight: 700; letter-spacing: .02em; padding: 2px 7px; border-radius: 999px; }
+.md-cap { display: block; margin-top: 6px; font-size: .82rem; font-weight: 600; line-height: 1.3;
+          display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.md-date { display: block; font-size: .72rem; color: var(--ink-muted); margin-top: 2px; }
+.md-empty { text-align: center; padding: 2.2rem 1rem; color: var(--ink-muted); }
+.md-empty-icon { font-size: 2.4rem; margin-bottom: 6px; }
+.md-empty strong { display: block; color: var(--ink); font-size: 1rem; margin-bottom: 4px; }
+.md-note { font-size: .8rem; color: var(--ink-muted); margin-top: 14px; text-align: center; }
+@media (max-width: 480px) {
+    .md-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+}
+@media (prefers-color-scheme: dark) {
+    .md-season { color: var(--accent-color); }
+    .md-chip.on { background: var(--accent-color); border-color: var(--accent-color); color: #1a1a1a; }
+    .md-chip.on .md-n { color: rgba(0,0,0,.6); }
+}
+
+/* Μεγάλη προβολή */
+.md-box { position: fixed; inset: 0; z-index: 3000; background: rgba(8, 12, 9, .94); display: none;
+          flex-direction: column; align-items: center; justify-content: center; padding: 56px 12px 16px;
+          color: #fff; overscroll-behavior: contain; }
+.md-box.open { display: flex; animation: fadeIn .25s ease; }
+.md-stage { position: relative; width: 100%; max-width: 960px; display: flex; justify-content: center; align-items: center;
+            flex: 0 1 auto; min-height: 0; }
+.md-stage img { max-width: 100%; max-height: calc(100vh - 230px); max-height: calc(100dvh - 230px);
+                object-fit: contain; border-radius: var(--r-sm); display: block; }
+.md-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: calc(100vh - 230px);
+            max-height: calc(100dvh - 230px); background: #000; border-radius: var(--r-sm); overflow: hidden; }
+.md-frame.is-short { aspect-ratio: 9 / 16; width: auto; height: calc(100vh - 230px); height: calc(100dvh - 230px); max-width: 100%; }
+.md-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.md-info { width: 100%; max-width: 960px; margin-top: 12px; text-align: center; }
+.md-info h3 { font-size: 1rem; line-height: 1.35; margin: 0 0 2px; color: #fff; }
+.md-info .md-meta { font-size: .78rem; color: rgba(255,255,255,.65); }
+.md-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+.md-btn { border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.08); color: #fff;
+          border-radius: 999px; padding: 7px 14px; font: inherit; font-size: .85rem; font-weight: 600;
+          cursor: pointer; text-decoration: none; }
+.md-btn:hover { background: rgba(255,255,255,.18); }
+.md-btn.gold { background: var(--accent-color); border-color: var(--accent-color); color: #1a1a1a; }
+.md-x, .md-nav { position: absolute; border: 0; background: rgba(255,255,255,.12); color: #fff; cursor: pointer;
+                 border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.md-x { top: 10px; right: 12px; width: 40px; height: 40px; font-size: 1.2rem; }
+.md-count { position: absolute; top: 18px; left: 16px; font-size: .8rem; color: rgba(255,255,255,.7); }
+.md-nav { top: 50%; transform: translateY(-50%); width: 44px; height: 44px; font-size: 1.6rem; line-height: 1; z-index: 2; }
+.md-nav.prev { left: 10px; } .md-nav.next { right: 10px; }
+.md-nav[hidden] { display: none; }
+.md-x:hover, .md-nav:hover { background: rgba(255,255,255,.25); }
+.md-x:focus-visible, .md-nav:focus-visible, .md-btn:focus-visible { outline: 3px solid var(--accent-color); outline-offset: 2px; }
+@media (max-width: 768px) {
+    /* στο κινητό τα βελάκια πάνε κάτω, να μην κρύβουν τη φωτογραφία· υπάρχει και σύρσιμο */
+    .md-nav { top: auto; bottom: 14px; transform: none; }
+    .md-box { padding-bottom: 72px; }   /* λωρίδα για τα βελάκια, να μην πατάνε τα κουμπιά */
+    .md-stage img, .md-frame { max-height: calc(100vh - 290px); max-height: calc(100dvh - 290px); }
+    .md-frame.is-short { height: calc(100vh - 290px); height: calc(100dvh - 290px); }
+}
+</style>
+
+<div id="mediaBox" class="md-box" role="dialog" aria-modal="true" aria-label="Gallery">
+    <span class="md-count" id="mdCount"></span>
+    <button type="button" class="md-x" onclick="closeMediaBox()" aria-label="Κλείσιμο">✕</button>
+    <button type="button" class="md-nav prev" onclick="stepMedia(-1)" aria-label="Προηγούμενο">‹</button>
+    <button type="button" class="md-nav next" onclick="stepMedia(1)" aria-label="Επόμενο">›</button>
+    <div class="md-stage" id="mdStage"></div>
+    <div class="md-info" id="mdInfo"></div>
+</div>
+
+<script>
+// ---- Συλλογή: από κάθε είδηση πρώτα η φωτογραφία, μετά τα βίντεο με τη σειρά τους ----
+let mediaFilter = 'all';          // all | video | photo
+let mediaList   = [];             // ό,τι φαίνεται τώρα (με το φίλτρο), για τα ‹ ›
+let mediaIdx    = -1;             // ποιο είναι ανοιχτό στη μεγάλη προβολή
+let mediaHistState = 'idle';      // idle | loading | ok | none
+let mediaHist   = [];             // [{ file, label, category, news }] νεότερη πρώτη
+
+function mediaFromNews(news, season) {
+    const out = [];
+    [...(news || [])].sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(n => {
+        if (!n) return;
+        const base = { newsId: n.id, title: n.title || '', date: n.date, season };
+        if (n.photo) out.push({ ...base, type: 'photo', src: n.photo });
+        newsVideoList(n).forEach((v, i, all) => out.push({ ...base, type: 'video', v, vi: i, vn: all.length }));
+    });
+    return out;
+}
+
+async function loadMediaHistory() {
+    if (mediaHistState !== 'idle') return;
+    mediaHistState = 'loading';
+    try {
+        const r = await fetch('seasons/index.json', { cache: 'no-cache' });
+        if (!r.ok) throw new Error('index.json ' + r.status);
+        const list = ((await r.json()).seasons || []).filter(x => x.file && x.label !== (data && data.season));
+        const got = await Promise.all(list.map(async x => {
+            try {
+                if (!historyCache[x.file]) {
+                    const q = await fetch('seasons/' + x.file, { cache: 'no-cache' });
+                    if (!q.ok) return null;
+                    historyCache[x.file] = await q.json();
+                }
+                return { file: x.file, label: x.label, category: x.category || '', news: historyCache[x.file].news || [] };
+            } catch (e) { return null; }
+        }));
+        mediaHist = got.filter(Boolean).reverse();   // νεότερη πρώτη
+        mediaHistState = 'ok';
+    } catch (e) {
+        console.warn('Gallery, Ιστορικό:', e);
+        mediaHist = [];
+        mediaHistState = 'none';
+    }
+    const page = document.getElementById('media');
+    if (page && page.classList.contains('active')) renderMedia();
+}
+
+function mediaGroups() {
+    const cur = (data && data.season) || (SEASON && SEASON.season) || '';
+    const groups = [{ label: cur, category: (SEASON && SEASON.category) || '', file: null,
+                      items: mediaFromNews(data && data.news, { label: cur, file: null }) }];
+    mediaHist.forEach(h => groups.push({ label: h.label, category: h.category, file: h.file,
+                                         items: mediaFromNews(h.news, { label: h.label, file: h.file }) }));
+    return groups;
+}
+
+function mediaWhen(d) {
+    const t = new Date(d);
+    return isNaN(t) ? '' : t.toLocaleDateString('el-GR', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function mediaTileHTML(m, i) {
+    const cap = `<span class="md-cap">${esc(m.title)}</span><span class="md-date">${esc(mediaWhen(m.date))}</span>`;
+    if (m.type === 'photo') {
+        return `<button type="button" class="md-tile" data-i="${i}" aria-label="Φωτογραφία: ${esc(m.title)}">
+                  <span class="md-thumb"><img src="${esc(m.src)}" alt="" loading="lazy" onerror="mediaThumbFailed(this)"></span>${cap}</button>`;
+    }
+    const v = m.v;
+    return `<button type="button" class="md-tile${v.short ? ' is-short' : ''}" data-i="${i}" aria-label="Βίντεο: ${esc(m.title)}">
+              <span class="md-thumb"><img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" loading="lazy">
+                <span class="md-play" aria-hidden="true">▶</span>${v.short ? '<span class="md-tag">Shorts</span>' : ''}</span>${cap}</button>`;
+}
+
+// Φωτογραφία που λείπει από το GitHub: το κουτάκι φεύγει (όπως κρύβεται και στα Νέα)
+function mediaThumbFailed(img) {
+    const tile = img.closest('.md-tile');
+    if (tile) tile.remove();
+}
+
+function renderMedia() {
+    const box = document.getElementById('mediaContainer');
+    if (!box) return;
+    if (mediaHistState === 'idle') loadMediaHistory();
+
+    const groups = mediaGroups();
+    const all = groups.flatMap(g => g.items);
+    const nV = all.filter(m => m.type === 'video').length, nP = all.length - nV;
+    if (mediaFilter === 'video' && !nV) mediaFilter = 'all';
+    if (mediaFilter === 'photo' && !nP) mediaFilter = 'all';
+    const keep = m => mediaFilter === 'all' || m.type === mediaFilter;
+
+    mediaList = [];
+    let html = '';
+    if (all.length) {
+        const chip = (k, label, n) => n || k === 'all'
+            ? `<button type="button" class="md-chip${mediaFilter === k ? ' on' : ''}" data-f="${k}" aria-pressed="${mediaFilter === k}">${label} <span class="md-n">${n}</span></button>` : '';
+        html += `<div class="md-filters" role="group" aria-label="Φίλτρο">
+                   ${chip('all', 'Όλα', all.length)}${chip('video', '🎬 Βίντεο', nV)}${chip('photo', '📷 Φωτογραφίες', nP)}
+                 </div>`;
+    }
+    groups.forEach(g => {
+        const items = g.items.filter(keep);
+        if (!items.length) return;
+        html += `<h3 class="md-season">${esc(g.label)}${g.category ? ` <small>${esc(g.category)}</small>` : ''}</h3><div class="md-grid">`;
+        items.forEach(m => { html += mediaTileHTML(m, mediaList.length); mediaList.push(m); });
+        html += `</div>`;
+    });
+
+    if (!all.length) {
+        html = mediaHistState === 'loading' || mediaHistState === 'idle'
+            ? `<div class="md-empty">Φόρτωση…</div>`
+            : `<div class="md-empty"><div class="md-empty-icon">🎞️</div>
+                 <strong>Δεν υπάρχουν ακόμα φωτογραφίες ή βίντεο</strong>
+                 Μπαίνουν εδώ μόνα τους, μόλις μια είδηση έχει φωτογραφία ή βίντεο. 💚🖤</div>`;
+    } else if (mediaHistState === 'loading') {
+        html += `<div class="md-note">Φορτώνουν και οι παλιές σεζόν…</div>`;
+    }
+    box.innerHTML = html;
+
+    box.querySelectorAll('.md-chip').forEach(b => b.addEventListener('click', () => {
+        mediaFilter = b.dataset.f; renderMedia();
+    }));
+    box.querySelectorAll('.md-tile').forEach(t => t.addEventListener('click', () => openMediaBox(+t.dataset.i)));
+}
+
+// ---- Μεγάλη προβολή ----
+function openMediaBox(i) {
+    if (!mediaList[i]) return;
+    const box = document.getElementById('mediaBox');
+    const wasOpen = box.classList.contains('open');
+    mediaIdx = i;
+    showMediaItem();
+    if (!wasOpen) {
+        box.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        try { history.pushState({ mediaBox: 1 }, ''); } catch (e) {}   // «πίσω» στο Android = κλείσιμο
+        setTimeout(() => { const x = box.querySelector('.md-x'); if (x) x.focus(); }, 30);
+    }
+}
+
+function showMediaItem() {
+    const m = mediaList[mediaIdx];
+    if (!m) return;
+    const stage = document.getElementById('mdStage'), info = document.getElementById('mdInfo');
+    if (m.type === 'photo') {
+        stage.innerHTML = `<img src="${esc(m.src)}" alt="${esc(m.title)}"
+            onerror="this.replaceWith(Object.assign(document.createElement('div'), {textContent: 'Η φωτογραφία δεν φαίνεται.'}))">`;
+    } else {
+        const v = m.v, st = Number(v.start) || 0;
+        stage.innerHTML = `<div class="md-frame${v.short ? ' is-short' : ''}">
+            <iframe src="https://www.youtube-nocookie.com/embed/${esc(v.id)}?autoplay=1&rel=0&playsinline=1${st ? '&start=' + st : ''}"
+                    title="Βίντεο YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
+    }
+    const which = m.type === 'video' && m.vn > 1 ? ` · ${m.vi + 1}ο βίντεο` : '';
+    info.innerHTML = `<h3>${esc(m.title)}</h3>
+        <div class="md-meta">${esc(mediaWhen(m.date))} · ${esc(m.season.label)}${which}</div>
+        <div class="md-actions">
+            <button type="button" class="md-btn gold" onclick="openMediaNews()">📰 Διάβασε την είδηση</button>
+            ${m.type === 'video' ? `<a class="md-btn" href="${esc(youtubeWatchUrl(m.v))}" target="_blank" rel="noopener">YouTube ↗</a>` : ''}
+        </div>`;
+    document.getElementById('mdCount').textContent = mediaList.length > 1 ? `${mediaIdx + 1} / ${mediaList.length}` : '';
+    const box = document.getElementById('mediaBox');
+    box.querySelector('.md-nav.prev').hidden = mediaIdx <= 0;
+    box.querySelector('.md-nav.next').hidden = mediaIdx >= mediaList.length - 1;
+}
+
+function stepMedia(d) {
+    const j = mediaIdx + d;
+    if (j < 0 || j >= mediaList.length) return;
+    mediaIdx = j;
+    showMediaItem();
+}
+
+// fromPop: κλείνει από το «πίσω» (η ιστορία έχει ήδη γυρίσει)
+function closeMediaBox(fromPop) {
+    const box = document.getElementById('mediaBox');
+    if (!box.classList.contains('open')) return;
+    box.classList.remove('open');
+    document.getElementById('mdStage').innerHTML = '';   // σταματά το βίντεο
+    document.body.style.overflow = '';
+    if (!fromPop && history.state && history.state.mediaBox) { try { history.back(); } catch (e) {} }
+}
+window.addEventListener('popstate', () => closeMediaBox(true));
+
+function mediaFlash(el) {
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.remove('srch-flash'); void el.offsetWidth; el.classList.add('srch-flash');
+    setTimeout(() => el.classList.remove('srch-flash'), 2600);
+}
+
+// «📰 Διάβασε την είδηση»: φετινή → Νέα, παλιά → Ιστορικό στη σωστή σεζόν
+async function openMediaNews() {
+    const m = mediaList[mediaIdx];
+    if (!m) return;
+    closeMediaBox();
+    const go = page => { const a = document.querySelector(`.nav-link[href="#${page}"]`); if (a) a.click(); };
+    if (!m.season.file) {
+        go('news');
+        setTimeout(() => {
+            const el = document.getElementById('news-item-' + m.newsId);
+            if (el) { el.classList.remove('collapsed'); mediaFlash(el); }
+        }, 350);
+        return;
+    }
+    go('history');
+    await initHistory();
+    const sel = document.getElementById('historySeasonSelect');
+    sel.value = m.season.file;
+    await loadHistorySeason();
+    const el = [...document.querySelectorAll('#historyContent details.hist-news')]
+        .find(d => d.querySelector('summary').firstChild.textContent.trim() === String(m.title).trim());
+    if (el) { el.open = true; setTimeout(() => mediaFlash(el), 300); }
+}
+
+// Πληκτρολόγιο: ← → και Esc
+document.addEventListener('keydown', e => {
+    const box = document.getElementById('mediaBox');
+    if (!box || !box.classList.contains('open')) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeMediaBox(); }
+    else if (e.key === 'ArrowLeft')  { e.preventDefault(); stepMedia(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); stepMedia(1); }
+});
+
+// Σύρσιμο στο κινητό: αριστερά = επόμενο, δεξιά = προηγούμενο (όχι πάνω στο βίντεο, εκεί είναι του YouTube)
+(function () {
+    const box = document.getElementById('mediaBox');
+    if (!box) return;
+    let x0 = null, y0 = null;
+    box.addEventListener('touchstart', e => {
+        if (e.touches.length !== 1) { x0 = null; return; }
+        x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+    }, { passive: true });
+    box.addEventListener('touchend', e => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+        x0 = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) stepMedia(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    // πάτημα στο σκούρο φόντο (όχι στη φωτογραφία ή στα κουμπιά) κλείνει
+    box.addEventListener('click', e => { if (e.target === box || e.target.id === 'mdStage') closeMediaBox(); });
+})();
+</script>
+
 </body>
 </html>
