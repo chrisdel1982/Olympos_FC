@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <html lang="el">
 <head>
-    <!-- ΕΚΔΟΣΗ 1/12/2026 β΄ — ΦΑΣΕΙΣ ΚΑΤΑΤΑΞΗΣ: «Β΄ Φάση» (θέσεις 17+, 6 αγωνιστικές), «Κατάταξη 9–16» (ηττημένοι των 16),
+    <!-- ΕΚΔΟΣΗ 1/12/2026 γ΄ — Καρτέλα ομάδας: Αγώνες, Ν-Ι-Η, Γκολ, Διαφορά = ΟΛΗ η σεζόν (Α΄ + νοκ άουτ + φάσεις·
+         πέναλτι = ισοπαλία). Οι βαθμοί δεν αθροίζονται: το κουτάκι δείχνει τους βαθμούς της φάσης που παίζει τώρα η ομάδα
+         («Βαθμοί Β΄ Φ.»). Μικρή σημείωση από κάτω όταν η σεζόν έχει περισσότερους αγώνες από την Α΄ Φάση.
+         Προηγούμενη: 1/12/2026 β΄ — ΦΑΣΕΙΣ ΚΑΤΑΤΑΞΗΣ: «Β΄ Φάση» (θέσεις 17+, 6 αγωνιστικές), «Κατάταξη 9–16» (ηττημένοι των 16),
          «Κατάταξη 5–8» (ηττημένοι των 8). Κάθε μία με ΔΙΚΗ της βαθμολογία από το μηδέν και τελικές θέσεις σεζόν (17, 18, …).
          Στο JSON: αγωνιστικές με "phase": "B" / "L16" / "L8" και αριθμούς 201… / 401… / 301… — η Α΄ Φάση μένει άθικτη.
          Μπαίνουν από το admin → «📋 Πρόγραμμα από ΕΠΣΜ» με το νέο «Το κείμενο αφορά: …», που ελέγχει και αν οι ομάδες
@@ -13297,6 +13300,7 @@ async function refreshLikeCounts() {
 .st-stats div{background:var(--surface);border-radius:10px;padding:8px 2px;text-align:center}
 .st-stats b{display:block;font-size:1.1rem;color:var(--primary-color)}
 .st-stats small{font-size:.68rem;opacity:.65}
+.st-note{padding:0 16px 2px;font-size:.72rem;opacity:.65}
 .st-sec{padding:6px 14px}
 .st-sec h4{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-muted,#777);margin:12px 2px 8px;display:flex;justify-content:space-between}
 .st-row{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:10px;padding:9px 11px;margin-bottom:6px;font-size:.84rem;color:var(--ink,#222);cursor:pointer;width:100%;border:0;font-family:inherit;text-align:left}
@@ -13506,10 +13510,25 @@ function openTeam(team) {
   const res = m => { const a = same(m.home, team) ? [m.homeScore, m.awayScore] : [m.awayScore, m.homeScore]; return a[0] > a[1] ? 'W' : a[0] < a[1] ? 'L' : 'D'; };
   const line = (o, k) => { const m = o.m, b = x => same(x, team) ? `<span class="w">${esc(x)}</span>` : esc(x);
     return `<button type="button" class="st-row${involvesUs(m) ? ' my' : ''}" data-tm="${k}">${played(m) ? `<span class="srch-dot ${res(m)}"></span>` : ''}<span class="st-r">${roundBadge(o.r)}</span><span class="st-m">${b(m.home)} – ${b(m.away)}</span>${offBadge(m) || (played(m) ? `<b>${m.homeScore} – ${m.awayScore}</b>${isAwardedMatch(m) ? `<span class="srch-badge a">${AWARDED_LABEL}</span>` : ''}` : '')}</button>`; };
-  const gd = row.gd != null ? row.gd : (row.gf || 0) - (row.ga || 0);
+  // Κουτάκια (1/12/2026): Αγώνες, Ν-Ι-Η, Γκολ, Διαφορά = ΟΛΗ η σεζόν (Α΄ Φάση, νοκ άουτ, φάσεις
+  // κατάταξης). Νοκ άουτ που κρίθηκε στα πέναλτι = ισοπαλία, όπως στις στατιστικές· τα πέναλτι δεν
+  // είναι γκολ. Άνευ αγώνα: μετράει, όπως και στη βαθμολογία. Οι ΒΑΘΜΟΙ δεν αθροίζονται (κάθε φάση
+  // ξεκινά από το μηδέν): δείχνουν τη φάση που παίζει τώρα η ομάδα (η τελευταία με αγώνα της).
+  const ss = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0 };
+  ms.filter(o => played(o.m)).forEach(({ m }) => {
+    const [f, a] = same(m.home, team) ? [m.homeScore, m.awayScore] : [m.awayScore, m.homeScore];
+    ss.p++; ss.gf += f; ss.ga += a;
+    if (f > a) ss.w++; else if (f < a) ss.l++; else ss.d++;
+  });
+  const sgd = ss.gf - ss.ga;
+  const curPh = [...PHASES].sort((x, y) => y.base - x.base).find(ph => phaseTeams(ph.key).some(t => same(t, team)));
+  const phRow = curPh ? phaseTable(curPh.key).find(r => same(r.team, team)) : null;
+  const ptsVal = phRow ? phRow.points : (row.points ?? '–');
+  const ptsLbl = phRow ? `Βαθμοί<br>${curPh.key === 'B' ? 'Β΄&nbsp;Φάση' : curPh.short}` : (hasPhases() ? 'Βαθμοί<br>Α΄&nbsp;Φάση' : 'Βαθμοί');
   $('srchTeamBody').innerHTML = `
    <div class="st-head">${crestImg(team).replace('<img', '<img').replace('class="srch-ic"', 'class="srch-ic" style="width:54px;height:54px;font-size:1.4rem"')}<div><h3>${esc(team)}</h3><div class="st-sub">${row.team ? `${i + 1}η θέση στη βαθμολογία${hasPhases() ? ' της Α΄ Φάσης' : ''}${data.group ? ' · ' + esc(data.group) : ''}` : ''}${teamPhaseLine(team)}</div></div><button type="button" class="st-x" aria-label="Κλείσιμο">✕</button></div>
-   <div class="st-stats"><div><b>${row.points ?? '–'}</b><small>Βαθμοί</small></div><div><b>${row.played ?? '–'}</b><small>Αγώνες</small></div><div><b>${row.won ?? 0}-${row.drawn ?? 0}-${row.lost ?? 0}</b><small>Ν-Ι-Η</small></div><div><b>${row.gf ?? 0}:${row.ga ?? 0}</b><small>Γκολ</small></div><div><b>${gd > 0 ? '+' : ''}${gd}</b><small>Διαφορά</small></div></div>
+   <div class="st-stats"><div><b>${ptsVal}</b><small>${ptsLbl}</small></div><div><b>${ss.p}</b><small>Αγώνες</small></div><div><b>${ss.w}-${ss.d}-${ss.l}</b><small>Ν-Ι-Η</small></div><div><b>${ss.gf}:${ss.ga}</b><small>Γκολ</small></div><div><b>${sgd > 0 ? '+' : ''}${sgd}</b><small>Διαφορά</small></div></div>
+   ${ss.p !== (row.played || 0) ? '<div class="st-note">Αγώνες, Ν-Ι-Η και γκολ: όλη η σεζόν (Α΄ Φάση, νοκ άουτ και φάσεις κατάταξης).</div>' : ''}
    <div class="st-sec"><h4>Αποτελέσματα<span>${done.length}</span></h4>${done.map((o, k) => line(o, k)).join('') || '<div class="st-none">Δεν έχει παίξει ακόμα.</div>'}</div>
    <div class="st-sec"><h4>Πρόγραμμα<span>${next.length}</span></h4>${next.map((o, k) => line(o, done.length + k)).join('') || '<div class="st-none">Δεν έχει άλλους αγώνες.</div>'}</div>
    <div class="st-sec"><h4>Νέα<span>${teamNewsList.length}</span></h4>${teamNewsList.map((n, k) => `<button type="button" class="st-news" data-tn="${k}">${esc(n.title)}<small>${n.date ? esc(new Date(n.date).toLocaleDateString('el-GR', { day: 'numeric', month: 'long' })) : ''}</small></button>`).join('') || '<div class="st-none">Καμία είδηση δεν την αναφέρει.</div>'}</div>`;
