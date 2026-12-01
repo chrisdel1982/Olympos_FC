@@ -216,6 +216,11 @@ jobs:
           def site_matches(d):
               res = {}
               for r in d.get("fixtures") or []:
+                  # 1/12/2026: ΜΟΝΟ η Α΄ Φάση. Νοκ άουτ ("stage") και φάσεις κατάταξης ("phase")
+                  # έξω: ένα ζευγάρι που ξαναπαίζει (π.χ. 2 ομάδες του ομίλου των 19 στα 16 ή στη
+                  # Β΄ Φάση) θα έπαιρνε τη θέση του αγώνα της Α΄ και θα έβγαζε ψεύτικο συναγερμό.
+                  if r.get("stage") or r.get("phase"):
+                      continue
                   for m in r.get("matches") or []:
                       hs, as_ = m.get("homeScore"), m.get("awayScore")
                       ok = isinstance(hs, int) and isinstance(as_, int)
