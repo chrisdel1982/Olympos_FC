@@ -4,6 +4,7 @@
     <!-- ΕΚΔΟΣΗ 1/12/2026 ε΄ — «Σκόρερ» ως κουμπί στον διακόπτη της αρχικής (όχι λωρίδα στη ροή — απόφαση διαχειριστή).
          Ο διακόπτης υπάρχει πια ΠΑΝΤΑ: «Βαθμολογία · Σκόρερ» στην Α΄ Φάση, «Νοκ άουτ · … · Α΄ Φάση · Σκόρερ» μετά.
          Ανοίγει πάντα σε βαθμολογία (ποτέ μόνος του στους σκόρερ). Στοιχισμένος αριστερά. Το Ιστορικό δεν άλλαξε.
+         Σκούρο θέμα: διακόπτες (και «Όλυμπος / Όλοι οι αγώνες») με τα πράσινα του site, #2d6a4f / #c0dd97.
          Προηγούμενη: 1/12/2026 δ΄ — Λιγότερο σκρολ μετά την Α΄ Φάση: (1) ΔΙΑΚΟΠΤΗΣ «Νοκ άουτ · 5–8 · 9–16 · Β΄ Φάση · Α΄ Φάση»
          στην αρχική, ένας πίνακας τη φορά, ανοίγει εκεί που παίζει ο Όλυμπος· εμφανίζεται ΜΟΝΟ όταν υπάρχει δεύτερη
          βαθμολογία (πριν, η σελίδα ίδια με πάντα). (2) Νοκ άουτ στο κινητό: ανοιχτή μόνο η πιο πρόσφατη φάση, οι παλιότερες
@@ -735,11 +736,13 @@ input.autofilled { animation: autofillFlash 1.4s ease-out; }
 }
 .view-toggle button + button { border-left: 1px solid var(--primary-color); }
 .view-toggle button.active { background: var(--primary-color); color: #fff; }
+/* Σκούρο θέμα (1/12/2026 ε΄): τα πράσινα του site — #2d6a4f όπως το «Οδηγίες», #c0dd97 όπως το «VS».
+   ΠΡΙΝ: #2e7d32 / #4caf50 / #81c784, πιο ανοιχτά από το υπόλοιπο site. */
 @media (prefers-color-scheme: dark) {
-    .view-toggle { border-color: #4caf50; }
-    .view-toggle button { color: #81c784; }
-    .view-toggle button + button { border-left-color: #4caf50; }
-    .view-toggle button.active { background: #2e7d32; color: #fff; }
+    .view-toggle { border-color: #2d6a4f; }
+    .view-toggle button { color: #c0dd97; }
+    .view-toggle button + button { border-left-color: #2d6a4f; }
+    .view-toggle button.active { background: #2d6a4f; color: #fff; }
 }
 
 /* 1/12/2026 γ΄: διακόπτης βαθμολογιών (αρχική + Ιστορικό) */
@@ -756,6 +759,7 @@ input.autofilled { animation: autofillFlash 1.4s ease-out; }
     .st-switch { flex-wrap: wrap; justify-content: flex-start; width: auto; border: none; gap: 4px; overflow: visible; }
     .st-switch button { border: 1px solid var(--primary-color) !important; border-radius: var(--r-sm); }
 }
+@media (max-width: 374px) and (prefers-color-scheme: dark) { .st-switch button { border-color: #2d6a4f !important; } }
 /* Κάρτα τέλους / αναμονής */
 .so-card { text-align: center; padding: 26px 20px; border-top: 5px solid var(--accent-color); }
 .so-card h2 { color: var(--primary-color); margin: 0 0 8px; }
