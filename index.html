@@ -1,7 +1,13 @@
 <!DOCTYPE html>
 <html lang="el">
 <head>
-    <!-- ΕΚΔΟΣΗ 1/12/2026 — Συνέχεια μετά την Α΄ Φάση (προκήρυξη ΕΠΣΜ): (1) ΙΣΟΒΑΘΜΙΑ κατά ΚΑΠ άρθρο 20 παρ. 10:
+    <!-- ΕΚΔΟΣΗ 1/12/2026 β΄ — ΦΑΣΕΙΣ ΚΑΤΑΤΑΞΗΣ: «Β΄ Φάση» (θέσεις 17+, 6 αγωνιστικές), «Κατάταξη 9–16» (ηττημένοι των 16),
+         «Κατάταξη 5–8» (ηττημένοι των 8). Κάθε μία με ΔΙΚΗ της βαθμολογία από το μηδέν και τελικές θέσεις σεζόν (17, 18, …).
+         Στο JSON: αγωνιστικές με "phase": "B" / "L16" / "L8" και αριθμούς 201… / 401… / 301… — η Α΄ Φάση μένει άθικτη.
+         Μπαίνουν από το admin → «📋 Πρόγραμμα από ΕΠΣΜ» με το νέο «Το κείμενο αφορά: …», που ελέγχει και αν οι ομάδες
+         ανήκουν στη φάση. Σκόρερ/clean sheets: ένα σύνολο σεζόν. Η φάση του Ολύμπου φαίνεται πάνω από το νοκ άουτ.
+         Ιστορικό, αναζήτηση («Β2»), καρτέλα ομάδας, ρεπό, επόμενος αγώνας: ξέρουν τις φάσεις. Θέλει μόνο index.html.
+         Προηγούμενη: 1/12/2026 — Συνέχεια μετά την Α΄ Φάση (προκήρυξη ΕΠΣΜ): (1) ΙΣΟΒΑΘΜΙΑ κατά ΚΑΠ άρθρο 20 παρ. 10:
          βαθμοί, ΔΤ, γκολ, γκολ εκτός (όπως ήδη) και ΜΕΤΑ κλήρωση της ΕΠΣΜ — φεύγουν νίκες, νίκες εκτός, δύναμη αντιπάλων.
          Πλήρης ισοβαθμία: «=» δίπλα στη θέση, αλφαβητικά μόνο για εμφάνιση· το admin του νοκ άουτ προειδοποιεί όταν
          αγγίζει τις θέσεις 1–17. Οι παλιές σεζόν στο Ιστορικό κρατούν τη σειρά της 17/10 (tiebreakRuleFor).
@@ -642,6 +648,12 @@ input.autofilled { animation: autofillFlash 1.4s ease-out; }
 .indicator-green::before { background-color: #006400; } /* 1ος - Σκούρο Πράσινο */
 .indicator-blue::before { background-color: #00daff; }  /* 2ος & 3ος - Μπλε */
 .indicator-red::before { background-color: #ff0046; }   /* Τελευταίοι - Κόκκινο */
+/* 1/12/2026: πίνακες φάσεων κατάταξης (Β΄ Φάση, 5–8, 9–16) */
+.ph-card .round-progress { margin: 0 0 .6rem; }
+.ph-table tr.st-gap td { padding: 4px 10px 4px 1.6rem !important; font-size: .8rem; text-align: left; color: var(--ink-muted); cursor: pointer; background: var(--surface-alt); }
+.ph-table tr.st-gap:hover td { background: var(--surface-hover); }
+.ph-table tr.st-gap .st-pin { display: inline-block; position: sticky; left: 1.6rem; white-space: nowrap; }
+.ph-legend { margin-top: .6rem; font-size: .78rem; color: var(--ink-muted); }
 /* 1/12/2026: «=» δίπλα στη θέση = ισοβαθμία σε όλα τα κριτήρια του ΚΑΠ 20 παρ. 10 (κρίνει η ΕΠΣΜ) */
 .st-tie { position: absolute; top: 4px; right: 3px; font-size: .78rem; line-height: 1; font-weight: 800; color: #9a7600; cursor: help; }
 @media (prefers-color-scheme: dark) { .st-tie { color: var(--accent-color, #ffd200); } }
@@ -4734,7 +4746,9 @@ function showToast(message, type = 'success') {
     <div class="container">
         <div id="standings" class="page active">
             <div id="nextMatchContainer"></div>
+            <div id="phaseTop"></div>
             <div id="knockoutContainer"></div>
+            <div id="phaseBottom"></div>
             
             <div class="card">
                 <div class="card-header">
@@ -5281,6 +5295,19 @@ function showToast(message, type = 'success') {
                         και νέοι αγώνες, και συμπληρώνονται μόνο κενά σκορ. Σκόρερ και clean sheets
                         δεν πειράζονται ποτέ.
                     </p>
+                    <label style="display:block; font-size:0.82rem; font-weight:700; margin:6px 0 4px;">Το κείμενο αφορά:
+                        <select id="fixturesPastePhase" style="margin-left:6px; font:inherit; padding:3px 6px;">
+                            <option value="A">Α΄ Φάση (αγωνιστικές 1–19)</option>
+                            <option value="B">Β΄ Φάση (θέσεις 17+)</option>
+                            <option value="L16">Κατάταξη 9–16 (ηττημένοι των 16)</option>
+                            <option value="L8">Κατάταξη 5–8 (ηττημένοι των 8)</option>
+                        </select>
+                    </label>
+                    <p style="font-size:0.74rem; color:var(--ink-muted); margin:0 0 6px;">
+                        Στις φάσεις κατάταξης γράφεις τις αγωνιστικές όπως τις γράφει η ΕΠΣΜ («1η ΑΓΩΝΙΣΤΙΚΗ» …).
+                        Μπαίνουν χωριστά από την Α΄ Φάση, με δική τους βαθμολογία από το μηδέν.
+                        Το νοκ άουτ (16, 8, 4, τελικός) μπαίνει από το «Νοκ άουτ», όχι από εδώ.
+                    </p>
                     <textarea id="fixturesPasteInput" rows="10"
                         placeholder="1η ΑΓΩΝΙΣΤΙΚΗ&#10;ΣΑΒ 12/09 10:00 ΟΛΥΜΠΟΣ ΔΕΝΔΡΟΠΟΤΑΜΟΥ - ΜΑΚΕΔΟΝΙΚΟΣ (4)&#10;ΑΕ ΦΙΛΥΡΟΥ - ΑΜΣ ΝΙΚΟΠΟΛΗ&#10;&#10;2η ΑΓΩΝΙΣΤΙΚΗ&#10;..."
                         style="width:100%; font-family:monospace; font-size:0.85rem;"></textarea>
@@ -5709,9 +5736,67 @@ function showToast(message, type = 'success') {
         ];
         function koStage(r)     { return r && r.stage ? (KO_STAGES.find(s => s.key === r.stage) || null) : null; }
         function koRound(key)   { return ((data && data.fixtures) || []).find(r => r.stage === key) || null; }
-        function leagueRounds() { return ((data && data.fixtures) || []).filter(r => !r.stage); }
-        function roundLabel(r)  { const s = koStage(r); return s ? s.label : `Αγωνιστική ${r.round}`; }
-        function roundShort(r)  { const s = koStage(r); return s ? s.label : `Αγ.${r.round}`; }
+        // Α΄ Φάση = ό,τι δεν είναι νοκ άουτ (stage) ούτε φάση κατάταξης (phase).
+        function leagueRounds() { return ((data && data.fixtures) || []).filter(r => !r.stage && !r.phase); }
+
+        // =========================================================
+        // ΦΑΣΕΙΣ ΚΑΤΑΤΑΞΗΣ — 1/12/2026 (προκήρυξη ΕΠΣΜ για τη συνέχεια μετά την Α΄ Φάση)
+        //  - Β΄ Φάση: θέσεις 17+ της Α΄ Φάσης, 6 αγωνιστικές με 6 διαφορετικούς αντιπάλους,
+        //    ΝΕΑ βαθμολογία από το μηδέν· από αυτήν βγαίνουν οι τελικές θέσεις 17, 18, …
+        //  - Κατάταξη 9–16: οι ηττημένοι της Φάσης των 16. Κατάταξη 5–8: οι ηττημένοι των 8.
+        //    «Συνεχίζουν τη δραστηριότητά τους με βαθμολογικό κριτήριο» → ίδιο μηχανισμό.
+        // Στο JSON: αγωνιστικές με πεδίο "phase" ('B' / 'L16' / 'L8') και αριθμό base + Ν
+        // (Β΄ Φάση 201-206, 5–8: 301…, 9–16: 401…), για να μη συγκρουστούν ποτέ με την 1η-19η.
+        // ΔΕΝ μετράνε στη βαθμολογία της Α΄ (leagueRounds τις αφήνει έξω). Σκόρερ και clean
+        // sheets μετράνε σε ΕΝΑ σύνολο σεζόν (απόφαση διαχειριστή 1/12) — recomputePlayerStats
+        // διαβάζει ήδη όλους τους αγώνες. Ισοβαθμία: ίδια με την Α΄ (ΚΑΠ 20 παρ. 10).
+        // Μπαίνουν από την επικόλληση προγράμματος, με το «Το κείμενο αφορά: …».
+        // =========================================================
+        const PHASES = [
+            { key: 'L8',  base: 300, label: 'Κατάταξη 5–8',  short: '5–8',  badge: 'Κ', first: () => 5,  of: 'ηττημένοι των 8' },
+            { key: 'L16', base: 400, label: 'Κατάταξη 9–16', short: '9–16', badge: 'Κ', first: () => 9,  of: 'ηττημένοι της Φάσης των 16' },
+            { key: 'B',   base: 200, label: 'Β΄ Φάση',       short: 'Β΄ Φ.', badge: 'Β', first: d => (Number(d && d.qualify) || SEASON.qualify || 16) + 1, of: 'θέσεις 17+ της Α΄ Φάσης', rounds: 6 }
+        ];
+        function phaseOf(r)          { return r && r.phase ? (PHASES.find(p => p.key === r.phase) || null) : null; }
+        function phaseRounds(key, d) { return (((d || data) && (d || data).fixtures) || []).filter(r => r.phase === key); }
+        function phaseNum(r)         { const p = phaseOf(r); return p ? r.round - p.base : r.round; }
+        function phaseTeams(key, d)  {
+            const set = new Set();
+            phaseRounds(key, d).forEach(r => (r.matches || []).forEach(m => { if (m.home) set.add(m.home); if (m.away) set.add(m.away); }));
+            return [...set];
+        }
+        // Όλοι οι αγώνες έχουν σκορ (ή ματαιώθηκαν): μόνο τότε δείχνουμε «=» ισοβαθμίας.
+        // Πριν, όλοι ισοβαθμούν με όλους (π.χ. μετά την 1η αγωνιστική) και το σημάδι είναι θόρυβος.
+        function roundsComplete(rounds) {
+            return rounds.length > 0 && rounds.every(r => (r.matches || []).every(m =>
+                isCancelledMatch(m) || (!m.isPostponed && m.homeScore != null && m.awayScore != null)));
+        }
+        function hasPhases(d)        { return PHASES.some(p => phaseRounds(p.key, d).length); }
+        // Πίνακας φάσης· κάθε γραμμή παίρνει και την τελική θέση (place) της σεζόν.
+        function phaseTable(key, d) {
+            const p = PHASES.find(x => x.key === key);
+            const src = d || data;
+            const t = standingsFrom(phaseRounds(key, src), phaseTeams(key, src), (src && src.season) || SEASON.season);
+            t.forEach((row, i) => { row.place = p.first(src) + i; });
+            return t;
+        }
+
+        function roundLabel(r)  {
+            const s = koStage(r); if (s) return s.label;
+            const p = phaseOf(r); if (p) return `${p.label} · ${phaseNum(r)}η αγωνιστική`;
+            return `Αγωνιστική ${r.round}`;
+        }
+        function roundShort(r)  {
+            const s = koStage(r); if (s) return s.label;
+            const p = phaseOf(r); if (p) return `${p.short} ${phaseNum(r)}η`;
+            return `Αγ.${r.round}`;
+        }
+        // Μικρό σήμα αγωνιστικής (αναζήτηση, καρτέλα ομάδας): «5η», «🏆», «Β2», «Κ1»
+        function roundBadge(r)  {
+            if (r && r.stage) return '🏆';
+            const p = phaseOf(r); if (p) return p.badge + phaseNum(r);
+            return (r ? r.round : '') + 'η';
+        }
         // Ποιος προκρίθηκε: από το σκορ, αλλιώς από τα πέναλτι. null = δεν κρίθηκε ακόμα.
         function koWinner(m) {
             if (!m || m.isPostponed || m.homeScore === null || m.awayScore === null) return null;
@@ -5743,7 +5828,9 @@ function showToast(message, type = 'success') {
             if (!r || r.stage || !TEAMS.length) return [];
             const playing = new Set();
             (r.matches || []).forEach(m => { playing.add(m.home); playing.add(m.away); });
-            const rest = TEAMS.filter(t => !playing.has(t));
+            // Φάση κατάταξης: ρεπό έχουν μόνο όσοι ανήκουν στη φάση (π.χ. 43 ομάδες = 1 ρεπό)
+            const pool = r.phase ? phaseTeams(r.phase) : TEAMS;
+            const rest = pool.filter(t => !playing.has(t));
             return rest.length <= 3 ? rest : [];   // πολλές «απούσες» = ελλιπές πρόγραμμα, όχι ρεπό
         }
         function roundHasResults(r) {
@@ -5799,7 +5886,7 @@ try {
             if (st) {
                 const tags = (SEASON.category ? `<span class="h-tag h-tag--cat">${esc(SEASON.category)}</span>` : '')
                            + (SEASON.group    ? `<span class="h-tag">${esc(SEASON.group)}</span>` : '');
-                st.innerHTML = `<i class="fa-solid fa-ranking-star h-ico" aria-hidden="true"></i>Βαθμολογία${tags}`;
+                st.innerHTML = `<i class="fa-solid fa-ranking-star h-ico" aria-hidden="true"></i>Βαθμολογία${hasPhases() ? ' Α΄ Φάσης' : ''}${tags}`;
             }
             const ft = document.getElementById('footerLabel');
             if (ft) ft.textContent = `© ${SEASON.season.split('-')[0]} Olympos FC — ${cat}`;
@@ -6350,13 +6437,18 @@ function updateStorageMeter(usedMB) {
             event.target.value = '';
         }
 
+  // Βαθμολογία Α΄ Φάσης. Από 1/12/2026 ο υπολογισμός είναι κοινός (standingsFrom) με τις
+  // φάσεις κατάταξης (Β΄ Φάση, 5–8, 9–16): ίδιοι κανόνες, άλλες αγωνιστικές, άλλες ομάδες.
   function calculateStandings() {
+    return standingsFrom(leagueRounds(), TEAMS, SEASON.season);
+  }
+  function standingsFrom(rounds, teams, season) {
     const standings = {};
 
-    // Αρχικοποίηση: ό,τι ομάδα υπάρχει στο TEAMS *ή* εμφανίζεται στα fixtures.
+    // Αρχικοποίηση: ό,τι ομάδα υπάρχει στο teams *ή* εμφανίζεται στα fixtures.
     // (ΠΡΙΝ: αν ένα όνομα δεν ήταν στον καρφωτό πίνακα -> undefined -> έσκαγε όλη η βαθμολογία.)
-    const allTeams = new Set(TEAMS);
-    leagueRounds().forEach(r => (r.matches || []).forEach(m => {
+    const allTeams = new Set(teams || []);
+    rounds.forEach(r => (r.matches || []).forEach(m => {
         if (m.home) allTeams.add(m.home);
         if (m.away) allTeams.add(m.away);
     }));
@@ -6376,9 +6468,9 @@ function updateStorageMeter(usedMB) {
         };
     });
 
-    // Υπολογισμός (μόνο Α' Φάση — το νοκ άουτ δεν δίνει βαθμούς)
-    leagueRounds().forEach(round => {
-        round.matches.forEach(match => {
+    // Υπολογισμός (μόνο οι αγωνιστικές που δόθηκαν — το νοκ άουτ δεν δίνει βαθμούς)
+    rounds.forEach(round => {
+        (round.matches || []).forEach(match => {
             // Υπολογίζουμε μόνο αν έχει σκορ ΚΑΙ δεν είναι αναβληθέν
             if (match.home && match.away && match.homeScore !== null && match.awayScore !== null && !match.isPostponed) {
                 const home = standings[match.home];
@@ -6425,7 +6517,7 @@ function updateStorageMeter(usedMB) {
         team.gd = team.gf - team.ga;
     });
 
-    return rankTable(Object.values(standings), leagueRounds(), tiebreakRuleFor(SEASON.season));
+    return rankTable(Object.values(standings), rounds, tiebreakRuleFor(season));
 }
 
 // =========================================================
@@ -6544,6 +6636,7 @@ function displayStandings() {
         hidden = 0;
     };
 
+    const tiesShown = roundsComplete(leagueRounds());   // «=» μόνο όταν τελειώσει η Α΄ Φάση
     standings.forEach((team, index) => {
         if (hasZone && index === Q) {
             flushGap();
@@ -6580,7 +6673,7 @@ function displayStandings() {
 
         // ΔΕΔΟΜΕΝΑ: Αφαιρέσαμε το γκρι φόντο και το bold από τους βαθμούς
         row.innerHTML = `
-            <td class="pos-cell ${indicatorClass}">${index + 1}${team.kapTie ? '<sup class="st-tie" title="Ισοβαθμία σε όλα τα κριτήρια του ΚΑΠ (άρθρο 20 παρ. 10): τη σειρά την κρίνει η ΕΠΣΜ με κλήρωση">=</sup>' : ''}</td>
+            <td class="pos-cell ${indicatorClass}">${index + 1}${team.kapTie && tiesShown ? '<sup class="st-tie" title="Ισοβαθμία σε όλα τα κριτήρια του ΚΑΠ (άρθρο 20 παρ. 10): τη σειρά την κρίνει η ΕΠΣΜ με κλήρωση">=</sup>' : ''}</td>
             <td><span class="team-cell">${crestMini(team.team)}<span>${esc(team.team)}</span></span></td>
             <td style="font-size: 1.1rem;">${team.points}</td> <td>${team.played}</td>
             <td>${team.won}</td>
@@ -6605,13 +6698,15 @@ function displayStandings() {
         : '';
 
     const lg = document.getElementById('standingsZoneLegend');
+    const showTies = roundsComplete(leagueRounds());
     if (lg) lg.textContent = hasZone
         ? `. Πράσινη μπάρα: θέσεις 1–${Q}, νοκ άουτ για τον τίτλο. Θέσεις ${Q + 1}–${totalTeams}: Β΄ Φάση (νέα βαθμολογία, 6 αγωνιστικές).`
-          + (standings.some(t => t.kapTie) ? ' «=»: ισοβαθμία σε όλα τα κριτήρια του ΚΑΠ, κρίνει η ΕΠΣΜ με κλήρωση.' : '') : '';
+          + (showTies && standings.some(t => t.kapTie) ? ' «=»: ισοβαθμία σε όλα τα κριτήρια του ΚΑΠ, κρίνει η ΕΠΣΜ με κλήρωση.' : '') : '';
 
     syncStandingsStickyPoints();
     renderRoundProgress();
     renderKnockout();
+    renderPhaseTables();
 }
 
 // ===== Σταθεροί βαθμοί (Β) στο οριζόντιο scroll του κινητού (1/11/2026) =====
@@ -6669,6 +6764,75 @@ function roundProgressInfo() {
     const canc = ms.filter(isCancelledMatch).length;            // από αυτές, ματαιώσεις
     return { round: r.round, total: ms.length, done, post, canc, pending: ms.length - done - post };
 }
+// ===== Φάσεις κατάταξης: δημόσια προβολή (1/12/2026) =====
+// Ένας πίνακας ανά φάση που έχει αγωνιστικές. Η θέση είναι η ΤΕΛΙΚΗ θέση της σεζόν
+// (Β΄ Φάση: 17, 18, …· 9–16· 5–8). Η φάση του Ολύμπου μπαίνει ΠΑΝΩ από το νοκ άουτ
+// (#phaseTop), οι άλλες κάτω (#phaseBottom). Στο κινητό, πίνακας >12 ομάδων δείχνει τις
+// 5 πρώτες και τον Όλυμπο ±2, με «⋮ N ομάδες» για όλο (όπως η βαθμολογία της Α΄).
+var phaseExpanded = {};
+function togglePhaseExpanded(key) { phaseExpanded[key] = !phaseExpanded[key]; renderPhaseTables(); }
+function phaseTableCardHTML(p) {
+    const t = phaseTable(p.key);
+    if (!t.length) return '';
+    const rounds = phaseRounds(p.key);
+    const withRes = rounds.filter(roundHasResults).length;
+    const total = Math.max(p.rounds || 0, rounds.length);
+    const last = p.first() + t.length - 1;
+    const myIdx = t.findIndex(r => isMyTeam(r.team));
+    const compact = isNarrowScreen() && t.length > 12 && !phaseExpanded[p.key];
+    const tiesShown = roundsComplete(rounds);   // «=» μόνο όταν παιχτούν όλοι οι αγώνες της φάσης
+    const show = new Set();
+    if (compact) {
+        for (let i = 0; i < 5; i++) show.add(i);
+        if (myIdx >= 0) for (let i = myIdx - 2; i <= myIdx + 2; i++) show.add(i);
+    }
+    let rows = '', hidden = 0;
+    const gap = () => {
+        if (!hidden) return;
+        rows += `<tr class="st-gap" onclick="togglePhaseExpanded('${p.key}')" title="Δείξε όλο τον πίνακα"><td colspan="10"><span class="st-pin">⋮ ${hidden} ${hidden === 1 ? 'ομάδα' : 'ομάδες'}</span></td></tr>`;
+        hidden = 0;
+    };
+    t.forEach((r, i) => {
+        if (compact && !show.has(i)) { hidden++; return; }
+        gap();
+        const tie = r.kapTie && tiesShown ? '<sup class="st-tie" title="Ισοβαθμία σε όλα τα κριτήρια του ΚΑΠ (άρθρο 20 παρ. 10): τη σειρά την κρίνει η ΕΠΣΜ">=</sup>' : '';
+        rows += `<tr class="${isMyTeam(r.team) ? 'my-team' : ''}">
+            <td class="pos-cell">${r.place}${tie}</td>
+            <td><span class="team-cell">${crestMini(r.team)}<span>${esc(r.team)}</span></span></td>
+            <td style="font-size:1.1rem;">${r.points}</td><td>${r.played}</td>
+            <td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td>
+            <td>${r.gf}</td><td>${r.ga}</td><td>${r.gd > 0 ? '+' + r.gd : r.gd}</td></tr>`;
+    });
+    gap();
+    const toggle = isNarrowScreen() && t.length > 12
+        ? `<div class="st-toggle"><button type="button" onclick="togglePhaseExpanded('${p.key}')">${compact ? `Δείξε όλο τον πίνακα (${t.length})` : 'Δείξε λιγότερες ομάδες'}</button></div>` : '';
+    const prog = withRes
+        ? `${withRes}/${total} ${total === 1 ? 'αγωνιστική' : 'αγωνιστικές'} με αποτελέσματα`
+        : `ξεκινά · ${total} ${total === 1 ? 'αγωνιστική' : 'αγωνιστικές'}`;
+    return `<div class="card ph-card" data-phase="${p.key}">
+        <div class="card-header"><h2><i class="fa-solid fa-list-ol h-ico" aria-hidden="true"></i>${esc(p.label)}<span class="h-tag">θέσεις ${p.first()}–${last}</span></h2></div>
+        <div class="round-progress">${prog} · νέα βαθμολογία από το μηδέν (${esc(p.of)}).</div>
+        <div class="table-wrapper"><table class="ph-table">
+            <thead><tr><th style="width:50px;">Θέση</th><th style="text-align:left;">Ομάδα</th><th style="width:60px;">Β</th><th style="width:50px;">Αγ</th>
+            <th style="width:50px;">Ν</th><th style="width:50px;">Ι</th><th style="width:50px;">Η</th><th style="width:50px;">ΓΥ</th><th style="width:50px;">ΓΚ</th><th style="width:50px;">ΔΤ</th></tr></thead>
+            <tbody>${rows}</tbody></table></div>
+        ${toggle}
+        <div class="ph-legend">Η θέση είναι η τελική θέση της σεζόν. Ισοβαθμία: ΚΑΠ άρθρο 20 παρ. 10 (βαθμοί, ΔΤ, γκολ, γκολ εκτός)${tiesShown && t.some(r => r.kapTie) ? ' · «=»: κρίνει η ΕΠΣΜ με κλήρωση' : ''}.</div>
+    </div>`;
+}
+function renderPhaseTables() {
+    const top = document.getElementById('phaseTop'), bottom = document.getElementById('phaseBottom');
+    if (!top || !bottom || !data) return;
+    let up = '', down = '';
+    PHASES.forEach(p => {
+        const html = phaseTableCardHTML(p);
+        if (!html) return;
+        if (phaseTeams(p.key).some(isMyTeam)) up += html; else down += html;
+    });
+    top.innerHTML = up;
+    bottom.innerHTML = down;
+}
+
 function renderRoundProgress() {
     const box = document.getElementById('roundProgress');
     if (!box) return;
@@ -6951,7 +7115,7 @@ function getPlayerDetailedStats(playerName) {
 
             const opponent = isMyTeam(match.home) ? match.away : match.home;
             const score = `${match.homeScore}-${match.awayScore}`;
-            const info = `vs ${opponent} (${score})${round.stage ? ', ' + roundLabel(round) : ''}`;
+            const info = `vs ${opponent} (${score})${(round.stage || round.phase) ? ', ' + roundLabel(round) : ''}`;
 
             // 1. Έλεγχος για Γκολ (Smart Check)
             if (match.scorers && Array.isArray(match.scorers)) {
@@ -10031,7 +10195,7 @@ async function loadHistorySeason() {
 function computeArchiveTable(d) {
     const st = {};
     const ensure = t => (st[t] = st[t] || { team:t, played:0, won:0, drawn:0, lost:0, gf:0, ga:0, points:0 });
-    (d.fixtures || []).filter(r => !r.stage).forEach(r => (r.matches || []).forEach(m => {
+    (d.fixtures || []).filter(r => !r.stage && !r.phase).forEach(r => (r.matches || []).forEach(m => {
         if (m.isPostponed || m.homeScore === null || m.awayScore === null) return;
         if (!m.home || !m.away) return;
         const h = ensure(m.home), a = ensure(m.away);
@@ -10044,7 +10208,7 @@ function computeArchiveTable(d) {
     }));
     // Ίδια συνάρτηση με τη ζωντανή βαθμολογία (rankTable). Από 1/12/2026: η 2026-27 και
     // μετά με τον ΚΑΠ 20 παρ. 10, οι παλιότερες με τη σειρά Champions League της 17/10.
-    return rankTable(Object.values(st), (d.fixtures || []).filter(r => !r.stage), tiebreakRuleFor(d.season));
+    return rankTable(Object.values(st), (d.fixtures || []).filter(r => !r.stage && !r.phase), tiebreakRuleFor(d.season));
 }
 
 function renderHistorySeason(d) {
@@ -10075,18 +10239,26 @@ function renderHistorySeason(d) {
         else if (st) koLine = `Νοκ άουτ: ${st.label}`;
     }
 
+    // Φάσεις κατάταξης (1/12/2026): αν ο Όλυμπος έπαιξε σε μία, η τελική θέση βγαίνει από εκεί
+    const phases = PHASES.map(p => ({ p, t: phaseTable(p.key, d) })).filter(x => x.t.length);
+    const myPh = phases.find(x => x.t.some(r => isMyTeam(r.team)));
+    const myPhRow = myPh ? myPh.t.find(r => isMyTeam(r.team)) : null;
+
     let html = `
       <div class="hist-hero">
         <div class="hist-hero-title">${esc(d.category || '')} · ${esc(d.season || '')}</div>
         ${d.group ? `<div class="hist-hero-sub">Όμιλος ${esc(d.group)}</div>` : ''}
-        ${me ? `<div class="hist-hero-pos">${medal(myPos)} <strong>${myPos}η θέση</strong> · ${me.points} βαθμοί</div>
+        ${myPhRow ? `<div class="hist-hero-pos">${medal(myPhRow.place)} <strong>${myPhRow.place}η θέση</strong> στην τελική κατάταξη</div>
+                <div class="hist-hero-line">${esc(myPh.p.label)}: ${myPh.t.indexOf(myPhRow) + 1}η · ${myPhRow.points} βαθμοί · ${myPhRow.gf}-${myPhRow.ga} τέρματα</div>` : ''}
+        ${me && myPhRow ? `<div class="hist-hero-line">Α΄ Φάση: ${myPos}η θέση · ${me.points} βαθμοί · ${me.played} αγώνες · ${me.won}Ν ${me.drawn}Ι ${me.lost}Η</div>` : ''}
+        ${me && !myPhRow ? `<div class="hist-hero-pos">${medal(myPos)} <strong>${myPos}η θέση</strong> · ${me.points} βαθμοί</div>
                 <div class="hist-hero-line">
                   ${me.played} αγώνες · ${me.won}Ν ${me.drawn}Ι ${me.lost}Η · ${me.gf}-${me.ga} τέρματα
                 </div>` : ''}
         ${koLine ? `<div class="hist-hero-line"><strong>${esc(koLine)}</strong></div>` : ''}
       </div>`;
 
-    html += `<h3 class="hist-h3"><i class="fa-solid fa-ranking-star" aria-hidden="true"></i>Τελική Βαθμολογία</h3>
+    html += `<h3 class="hist-h3"><i class="fa-solid fa-ranking-star" aria-hidden="true"></i>${phases.length ? 'Βαθμολογία Α΄ Φάσης' : 'Τελική Βαθμολογία'}</h3>
       <div style="overflow-x:auto;"><table class="standings-table hist-table">
         <thead><tr><th>#</th><th style="text-align:left;">Ομάδα</th><th>Αγ</th><th>Ν</th><th>Ι</th><th>Η</th><th>Τέρ</th><th>Β</th></tr></thead><tbody>`;
     table.forEach((t, i) => {
@@ -10097,6 +10269,20 @@ function renderHistorySeason(d) {
             <td>${t.gf}-${t.ga}</td><td><strong>${t.points}</strong></td></tr>`;
     });
     html += `</tbody></table></div>`;
+
+    // Πίνακες φάσεων κατάταξης, με την τελική θέση της σεζόν (1/12/2026)
+    phases.forEach(({ p, t }) => {
+        html += `<h3 class="hist-h3"><i class="fa-solid fa-list-ol" aria-hidden="true"></i>${esc(p.label)} · θέσεις ${t[0].place}–${t[t.length - 1].place}</h3>
+          <div style="overflow-x:auto;"><table class="standings-table hist-table">
+            <thead><tr><th>#</th><th style="text-align:left;">Ομάδα</th><th>Αγ</th><th>Ν</th><th>Ι</th><th>Η</th><th>Τέρ</th><th>Β</th></tr></thead><tbody>`;
+        t.forEach(r => {
+            html += `<tr class="${isMyTeam(r.team) ? 'is-mine' : ''}">
+                <td>${r.place}</td><td style="text-align:left;">${esc(r.team)}</td>
+                <td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td>
+                <td>${r.gf}-${r.ga}</td><td><strong>${r.points}</strong></td></tr>`;
+        });
+        html += `</tbody></table></div>`;
+    });
 
     if (scorers.length) {
         html += `<h3 class="hist-h3"><i class="fa-solid fa-futbol" aria-hidden="true"></i>Σκόρερ</h3><div class="hist-panel">`;
@@ -10247,7 +10433,8 @@ function fixGhostMatches() {
 const _norm = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
                     .toUpperCase().replace(/\s+/g, ' ').trim();
 
-const RE_ROUND     = /^(?:(\d+)\s*(?:Η|ΗΣ)?\s*ΑΓΩΝΙΣΤΙΚΗ|ΑΓΩΝΙΣΤΙΚΗ\s*(\d+)\s*(?:Η)?|ΑΓΩΝ\.?\s*(\d+)|(\d+))$/;
+// 1/12/2026: δέχεται και ουρά μετά τη λέξη («1Η ΑΓΩΝΙΣΤΙΚΗ Β' ΦΑΣΗΣ», «2Η ΑΓΩΝΙΣΤΙΚΗ - ΣΑΒΒΑΤΟ 12/12»)
+const RE_ROUND     = /^(?:(\d+)\s*(?:Η|ΗΣ)?\s*ΑΓΩΝΙΣΤΙΚΗ(?:\s.*)?|ΑΓΩΝΙΣΤΙΚΗ\s*(\d+)\s*(?:Η)?|ΑΓΩΝ\.?\s*(\d+)|(\d+))$/;
 const RE_SEP       = /\s+(?:-|–|—|VS\.?|ΜΕ)\s+/i;
 const RE_MIDSCORE  = /^(.+?)\s+(\d{1,2})\s*[-–]\s*(\d{1,2})\s+(.+)$/;
 const RE_ENDSCORE  = /^(.*?)[\s(]+(\d{1,2})\s*[-–]\s*(\d{1,2})\s*\)?\s*$/;
@@ -10391,9 +10578,14 @@ function mergeFixtures(target, incoming) {
             rep.conflicts.push(`Αγ.${pr.round}: ο αριθμός ανήκει στο νοκ άουτ, δεν μπήκε τίποτα.`);
             return;
         }
+        // Φάσεις κατάταξης (1/12/2026): ίδιος αριθμός αλλά άλλη φάση = λάθος, δεν μπαίνει
+        if (target.some(r => r.round === pr.round && (r.phase || '') !== (pr.phase || ''))) {
+            rep.conflicts.push(`${roundShort(pr)}: ο αριθμός ${pr.round} ανήκει σε άλλη φάση, δεν μπήκε τίποτα.`);
+            return;
+        }
         const er = target.find(r => r.round === pr.round);
         if (!er) {
-            target.push({ round: pr.round, matches: pr.matches.map(fresh) });
+            target.push({ round: pr.round, ...(pr.phase ? { phase: pr.phase } : {}), matches: pr.matches.map(fresh) });
             rep.newRounds++;
             rep.newMatches += pr.matches.length;
             return;
@@ -10401,7 +10593,7 @@ function mergeFixtures(target, incoming) {
         if (!Array.isArray(er.matches)) er.matches = [];
 
         pr.matches.forEach(pm => {
-            const label = `Αγ.${pr.round}: ${pm.home} - ${pm.away}`;
+            const label = `${roundShort(pr)}: ${pm.home} - ${pm.away}`;
             const em = er.matches.find(m => m.home === pm.home && m.away === pm.away);
             if (em) {
                 if (hasScore(pm) && !hasScore(em)) {
@@ -10432,7 +10624,7 @@ function mergeFixtures(target, incoming) {
             }
             clash.forEach(m => {
                 er.matches.splice(er.matches.indexOf(m), 1);
-                rep.replaced.push(`Αγ.${pr.round}: ${m.home} - ${m.away}  →  ${pm.home} - ${pm.away}`);
+                rep.replaced.push(`${roundShort(pr)}: ${m.home} - ${m.away}  →  ${pm.home} - ${pm.away}`);
             });
             er.matches.push(fresh(pm));
             rep.newMatches++;
@@ -10440,6 +10632,17 @@ function mergeFixtures(target, incoming) {
     });
     target.sort((a, b) => a.round - b.round);
     return rep;
+}
+
+// Ποιες ομάδες ανήκουν σε μια φάση κατάταξης (για τον έλεγχο της επικόλλησης, 1/12/2026).
+// null = δεν ξέρουμε ακόμα (π.χ. δεν έχουν περαστεί τα αποτελέσματα του νοκ άουτ).
+function phaseExpectedTeams(key) {
+    if (key === 'B') return calculateStandings().slice(SEASON.qualify || 16).map(t => t.team);
+    const st = key === 'L16' ? 'R16' : key === 'L8' ? 'QF' : null;
+    const r = st && koRound(st);
+    if (!r || !(r.matches || []).length) return null;
+    const losers = r.matches.map(m => { const w = koWinner(m); return w ? (w === m.home ? m.away : m.home) : null; });
+    return losers.some(x => !x) ? null : losers;
 }
 
 function previewPastedFixtures() {
@@ -10455,13 +10658,23 @@ function previewPastedFixtures() {
 
     const { rounds, problems } = parseFixturesText(text, TEAMS);
 
+    // Φάση κατάταξης (1/12/2026): «1η ΑΓΩΝΙΣΤΙΚΗ» της Β΄ Φάσης γίνεται αγωνιστική 201 κ.ο.κ.
+    const phSel = document.getElementById('fixturesPastePhase');
+    const phase = phSel ? PHASES.find(p => p.key === phSel.value) || null : null;
+    if (phase) {
+        const tooBig = rounds.filter(r => r.round < 1 || r.round > 50);
+        if (tooBig.length) problems.push(`Αγωνιστική ${tooBig.map(r => r.round).join(', ')}: σε φάση κατάταξης γράφεται 1, 2, 3 …`);
+        rounds.splice(0, rounds.length, ...rounds.filter(r => r.round >= 1 && r.round <= 50)
+            .map(r => ({ ...r, round: phase.base + r.round, phase: phase.key })));
+    }
+
     // Ομάδα δύο φορές στην ίδια αγωνιστική (μέσα στο ίδιο το κείμενο)
     const clashes = [];
     rounds.forEach(r => {
         const c = {};
         r.matches.forEach(m => { c[m.home] = (c[m.home]||0)+1; c[m.away] = (c[m.away]||0)+1; });
         Object.entries(c).filter(([, v]) => v > 1)
-              .forEach(([t]) => clashes.push(`Αγ.${r.round}: ${t}`));
+              .forEach(([t]) => clashes.push(`${roundShort(r)}: ${t}`));
     });
 
     // Δοκιμαστική συγχώνευση σε αντίγραφο: τι ΘΑ γίνει αν πατήσεις Εφαρμογή
@@ -10471,13 +10684,19 @@ function previewPastedFixtures() {
     // Μετά τη συγχώνευση: ζευγάρια που συναντιούνται >1 φορά, ομάδες που λείπουν
     const pairCount = new Map();
     const seen = new Set();
-    dry.filter(r => !r.stage).forEach(r => (r.matches || []).forEach(m => {
+    dry.filter(r => phase ? r.phase === phase.key : (!r.stage && !r.phase)).forEach(r => (r.matches || []).forEach(m => {
         seen.add(m.home); seen.add(m.away);
         const k = [m.home, m.away].sort((x, y) => x.localeCompare(y, 'el')).join(' & ');
         pairCount.set(k, (pairCount.get(k) || 0) + 1);
     }));
     const twice = [...pairCount.entries()].filter(([, v]) => v > 1).map(([k, v]) => `${k} (${v} φορές)`);
-    const missing = TEAMS.filter(t => !seen.has(t));
+    // Ποιες ομάδες ΠΡΕΠΕΙ να είναι στη φάση: Β΄ = θέσεις 17+ της Α΄, 9–16 / 5–8 = ηττημένοι του νοκ άουτ
+    const expected = phase ? phaseExpectedTeams(phase.key) : TEAMS;
+    const missing = expected ? expected.filter(t => !seen.has(t)) : [];
+    const posA = {};
+    calculateStandings().forEach((t, i) => { posA[t.team] = i + 1; });
+    const outsiders = (phase && expected) ? [...seen].filter(t => !expected.includes(t))
+        .map(t => `${t} (${posA[t] || '—'}η στην Α΄ Φάση)`) : [];
 
     const total = rounds.reduce((a, r) => a + r.matches.length, 0);
     const changes = rep.newMatches + rep.filled + rep.postponed + rep.cancelled;
@@ -10497,7 +10716,7 @@ function previewPastedFixtures() {
         </div>`;
 
     rounds.forEach(r => {
-        html += `<div style="margin-top:6px; font-weight:700; font-size:0.82rem; color:#1a472a;">Αγωνιστική ${r.round}</div>`;
+        html += `<div style="margin-top:6px; font-weight:700; font-size:0.82rem; color:#1a472a;">${esc(roundLabel(r))}</div>`;
         r.matches.forEach(m => {
             const res = m.isPostponed
                         ? `<span style="color:${isCancelledMatch(m) ? '#546e7a' : '#ef6c00'}; font-weight:700;">${matchOffLabel(m)}</span>`
@@ -10515,7 +10734,9 @@ function previewPastedFixtures() {
     html += warn('⚠️ Διαφορές που ΔΕΝ θα περαστούν (έλεγξέ τες με το χέρι)', rep.conflicts, '#c62828');
     html += warn('🔁 Αλλαγές προγράμματος (αγώνες χωρίς σκορ που θα αντικατασταθούν)', rep.replaced, '#ef6c00');
     html += warn('ℹ️ Ζευγάρια που συναντιούνται πάνω από μία φορά (στο νέο σύστημα κάθε ζευγάρι παίζει μία)', twice, '#ef6c00');
-    html += warn('ℹ️ Ομάδες που δεν εμφανίζονται πουθενά στο πρόγραμμα', missing, '#ef6c00');
+    html += warn(phase ? `ℹ️ Ομάδες της φάσης «${phase.label}» που δεν εμφανίζονται στο πρόγραμμα` : 'ℹ️ Ομάδες που δεν εμφανίζονται πουθενά στο πρόγραμμα', missing, '#ef6c00');
+    html += warn(phase ? `⚠️ Ομάδες που ΔΕΝ ανήκουν στη φάση «${phase.label}» (${phase.of})` : '', outsiders, '#c62828');
+    if (phase && !expected) html += warn('ℹ️ Δεν ελέγχθηκε ποιες ομάδες ανήκουν στη φάση', [`Δεν έχουν περαστεί ακόμα τα αποτελέσματα ${phase.key === 'L8' ? 'των Προημιτελικών' : 'της Φάσης των 16'} στο «Νοκ άουτ».`], '#ef6c00');
     html += '</div>';
 
     box.innerHTML = html;
@@ -13188,7 +13409,7 @@ function search(raw) {
   const offWord = m => m.isPostponed ? (isCancelledMatch(m) ? ' ματαιωση' : ' αναβολη') : (isAwardedMatch(m) ? ' ανευ αγωνα' : '');
   allRounds().forEach(r => (r.matches || []).forEach(m => {
     const scorer = (m.scorers || []).find(s => hit(s, q));
-    if ((rn && !r.stage && +rn[1] === r.round) || hit(m.home + ' ' + m.away + offWord(m) + ' ' + roundLabel(r), q) || scorer)
+    if ((rn && !r.stage && !r.phase && +rn[1] === r.round) || hit(m.home + ' ' + m.away + offWord(m) + ' ' + roundLabel(r), q) || scorer)
       out.matches.push({ r, m, scorer });
   }));
   const us = o => involvesUs(o.m) ? 1 : 0;
@@ -13223,7 +13444,7 @@ function render(el, raw) {
   h += g('Ομάδες', r.teams, 5, (o, i) => `<button type="button" class="srch-item" data-k="team" data-i="${i}">${crestImg(o.t)}<span class="srch-main"><div class="srch-t">${hl(o.t, raw)}</div><div class="srch-s">${o.row ? `${o.pos}η θέση · ${o.row.points} βαθμοί · ${o.row.played} αγώνες` : ''}</div></span>›</button>`);
   h += g('Παίκτες', r.players, 5, (p, i) => `<button type="button" class="srch-item" data-k="player" data-i="${i}"><span class="srch-ic">${esc(p.number || '–')}</span><span class="srch-main"><div class="srch-t">${hl(p.name, raw)}${p.isCaptain ? ' ©' : ''}</div><div class="srch-s">${esc(p.position || '')} · ⚽ ${p.goals || 0}${p.cleanSheets ? ' · 🧤 ' + p.cleanSheets : ''}</div></span>›</button>`);
   const oneTeam = r.teams.length === 1 ? 'όλοι στην καρτέλα της ομάδας' : '';
-  h += g('Αγώνες', r.matches, 6, (o, i) => { const m = o.m; return `<button type="button" class="srch-item is-match" data-k="match" data-i="${i}"><span class="srch-ic">${o.r.stage ? '🏆' : o.r.round + 'η'}</span><span class="srch-main"><div class="srch-t">${hl(m.home, raw)} – ${hl(m.away, raw)}</div><div class="srch-s">${esc(roundLabel(o.r))}${awardNote(m)}${o.scorer ? ' · ⚽ ' + esc(o.scorer) : ''}</div></span>${offBadge(m) || `<span class="srch-sc">${played(m) ? m.homeScore + ' – ' + m.awayScore : '—'}</span>`}</button>`; }, oneTeam);
+  h += g('Αγώνες', r.matches, 6, (o, i) => { const m = o.m; return `<button type="button" class="srch-item is-match" data-k="match" data-i="${i}"><span class="srch-ic">${roundBadge(o.r)}</span><span class="srch-main"><div class="srch-t">${hl(m.home, raw)} – ${hl(m.away, raw)}</div><div class="srch-s">${esc(roundLabel(o.r))}${awardNote(m)}${o.scorer ? ' · ⚽ ' + esc(o.scorer) : ''}</div></span>${offBadge(m) || `<span class="srch-sc">${played(m) ? m.homeScore + ' – ' + m.awayScore : '—'}</span>`}</button>`; }, oneTeam);
   h += g('Νέα', r.news, 4, (n, i) => `<button type="button" class="srch-item" data-k="news" data-i="${i}"><span class="srch-ic">📰</span><span class="srch-main"><div class="srch-t">${hl(n.title, raw)}</div><div class="srch-s">${hl(snippet(n.content, raw), raw)}</div></span></button>`);
   if (histState === 'loading') h += '<div class="srch-group">Ιστορικό<span>φόρτωση…</span></div>';
   else h += g('Ιστορικό', r.hist, 6, (o, i) => {
@@ -13268,6 +13489,13 @@ function teamNews(team) {
 }
 window.teamNewsFor = teamNews;   // για έλεγχο από την κονσόλα: teamNewsFor('ΑΕ ΝΕΩΝ ΣΙΝΔΟΥ')
 let teamMatches = [], teamNewsList = [];
+// «Β΄ Φάση: 3η (19η θέση) · 9 β.» — μόνο όταν η ομάδα παίζει σε φάση κατάταξης (1/12/2026)
+function teamPhaseLine(team) {
+  return PHASES.map(p => {
+    const t = phaseTable(p.key), k = t.findIndex(r => same(r.team, team));
+    return k < 0 ? '' : `<br>${esc(p.label)}: ${k + 1}η (${t[k].place}η θέση) · ${t[k].points} β.`;
+  }).join('');
+}
 function openTeam(team) {
   const T = (() => { try { return calculateStandings(); } catch (e) { return []; } })();
   const i = T.findIndex(r => same(r.team, team)), row = T[i] || {};
@@ -13277,10 +13505,10 @@ function openTeam(team) {
   teamMatches = [...done, ...next]; teamNewsList = teamNews(team);
   const res = m => { const a = same(m.home, team) ? [m.homeScore, m.awayScore] : [m.awayScore, m.homeScore]; return a[0] > a[1] ? 'W' : a[0] < a[1] ? 'L' : 'D'; };
   const line = (o, k) => { const m = o.m, b = x => same(x, team) ? `<span class="w">${esc(x)}</span>` : esc(x);
-    return `<button type="button" class="st-row${involvesUs(m) ? ' my' : ''}" data-tm="${k}">${played(m) ? `<span class="srch-dot ${res(m)}"></span>` : ''}<span class="st-r">${o.r.stage ? '🏆' : o.r.round + 'η'}</span><span class="st-m">${b(m.home)} – ${b(m.away)}</span>${offBadge(m) || (played(m) ? `<b>${m.homeScore} – ${m.awayScore}</b>${isAwardedMatch(m) ? `<span class="srch-badge a">${AWARDED_LABEL}</span>` : ''}` : '')}</button>`; };
+    return `<button type="button" class="st-row${involvesUs(m) ? ' my' : ''}" data-tm="${k}">${played(m) ? `<span class="srch-dot ${res(m)}"></span>` : ''}<span class="st-r">${roundBadge(o.r)}</span><span class="st-m">${b(m.home)} – ${b(m.away)}</span>${offBadge(m) || (played(m) ? `<b>${m.homeScore} – ${m.awayScore}</b>${isAwardedMatch(m) ? `<span class="srch-badge a">${AWARDED_LABEL}</span>` : ''}` : '')}</button>`; };
   const gd = row.gd != null ? row.gd : (row.gf || 0) - (row.ga || 0);
   $('srchTeamBody').innerHTML = `
-   <div class="st-head">${crestImg(team).replace('<img', '<img').replace('class="srch-ic"', 'class="srch-ic" style="width:54px;height:54px;font-size:1.4rem"')}<div><h3>${esc(team)}</h3><div class="st-sub">${row.team ? `${i + 1}η θέση στη βαθμολογία${data.group ? ' · ' + esc(data.group) : ''}` : ''}</div></div><button type="button" class="st-x" aria-label="Κλείσιμο">✕</button></div>
+   <div class="st-head">${crestImg(team).replace('<img', '<img').replace('class="srch-ic"', 'class="srch-ic" style="width:54px;height:54px;font-size:1.4rem"')}<div><h3>${esc(team)}</h3><div class="st-sub">${row.team ? `${i + 1}η θέση στη βαθμολογία${hasPhases() ? ' της Α΄ Φάσης' : ''}${data.group ? ' · ' + esc(data.group) : ''}` : ''}${teamPhaseLine(team)}</div></div><button type="button" class="st-x" aria-label="Κλείσιμο">✕</button></div>
    <div class="st-stats"><div><b>${row.points ?? '–'}</b><small>Βαθμοί</small></div><div><b>${row.played ?? '–'}</b><small>Αγώνες</small></div><div><b>${row.won ?? 0}-${row.drawn ?? 0}-${row.lost ?? 0}</b><small>Ν-Ι-Η</small></div><div><b>${row.gf ?? 0}:${row.ga ?? 0}</b><small>Γκολ</small></div><div><b>${gd > 0 ? '+' : ''}${gd}</b><small>Διαφορά</small></div></div>
    <div class="st-sec"><h4>Αποτελέσματα<span>${done.length}</span></h4>${done.map((o, k) => line(o, k)).join('') || '<div class="st-none">Δεν έχει παίξει ακόμα.</div>'}</div>
    <div class="st-sec"><h4>Πρόγραμμα<span>${next.length}</span></h4>${next.map((o, k) => line(o, done.length + k)).join('') || '<div class="st-none">Δεν έχει άλλους αγώνες.</div>'}</div>
@@ -13405,7 +13633,7 @@ document.addEventListener('keydown', e => {
 // Βαθμολογία, Αποτελέσματα, Πρόγραμμα, νοκ άουτ. ΟΧΙ στην κάρτα Live/Επόμενος αγώνας και στο Ιστορικό.
 // Φύλαγμα για το κινητό: η καρτέλα ΔΕΝ ανοίγει αν το δάχτυλο σταμάτησε σκρολ που έτρεχε,
 // αν σκρόλαρε κάτι (σελίδα ή πίνακας στο πλάι) όσο ακουμπούσε, αν μετακινήθηκε >10px ή αν κράτησε >0,7".
-const TM_SCOPE = '#standingsTable, #resultsContainer, #fixturesContainer, #knockoutContainer';
+const TM_SCOPE = '#standingsTable, #resultsContainer, #fixturesContainer, #knockoutContainer, #phaseTop, #phaseBottom';
 let tmDown = null, tmLastScroll = -1e9;
 document.addEventListener('scroll', () => { tmLastScroll = performance.now(); }, { capture: true, passive: true });
 document.addEventListener('pointerdown', e => {
