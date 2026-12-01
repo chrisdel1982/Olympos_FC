@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <html lang="el">
 <head>
-    <!-- ΕΚΔΟΣΗ 1/12/2026 δ΄ — Λιγότερο σκρολ μετά την Α΄ Φάση: (1) ΔΙΑΚΟΠΤΗΣ «Νοκ άουτ · 5–8 · 9–16 · Β΄ Φάση · Α΄ Φάση»
+    <!-- ΕΚΔΟΣΗ 1/12/2026 ε΄ — «Σκόρερ» ως κουμπί στον διακόπτη της αρχικής (όχι λωρίδα στη ροή — απόφαση διαχειριστή).
+         Ο διακόπτης υπάρχει πια ΠΑΝΤΑ: «Βαθμολογία · Σκόρερ» στην Α΄ Φάση, «Νοκ άουτ · … · Α΄ Φάση · Σκόρερ» μετά.
+         Ανοίγει πάντα σε βαθμολογία (ποτέ μόνος του στους σκόρερ). Στοιχισμένος αριστερά. Το Ιστορικό δεν άλλαξε.
+         Προηγούμενη: 1/12/2026 δ΄ — Λιγότερο σκρολ μετά την Α΄ Φάση: (1) ΔΙΑΚΟΠΤΗΣ «Νοκ άουτ · 5–8 · 9–16 · Β΄ Φάση · Α΄ Φάση»
          στην αρχική, ένας πίνακας τη φορά, ανοίγει εκεί που παίζει ο Όλυμπος· εμφανίζεται ΜΟΝΟ όταν υπάρχει δεύτερη
          βαθμολογία (πριν, η σελίδα ίδια με πάντα). (2) Νοκ άουτ στο κινητό: ανοιχτή μόνο η πιο πρόσφατη φάση, οι παλιότερες
          σε μία γραμμή που ανοίγει με πάτημα. (3) Κάρτα «πώς τελειώσαμε» (seasonOutcome): 🏆 Πρωταθλητές / 🥈 Φιναλίστ /
@@ -743,9 +746,16 @@ input.autofilled { animation: autofillFlash 1.4s ease-out; }
 .hist-switch { margin: 14px 0 0; }
 @media (max-width: 480px) { .hist-switch .st-switch button { padding: .45rem .5rem; font-size: .78rem; } }
 .hist-ko { overflow-x: auto; }
-.st-switch { display: flex; width: max-content; max-width: 100%; overflow-x: auto; margin: 0 auto 1rem; -webkit-overflow-scrolling: touch; }
+/* Στοιχισμένος ΑΡΙΣΤΕΡΑ, όπως το «Όλυμπος / Όλοι οι αγώνες» (απόφαση διαχειριστή 1/12 ε΄) */
+.st-switch { display: flex; width: max-content; max-width: 100%; overflow-x: auto; margin: 0 0 1rem; -webkit-overflow-scrolling: touch; }
 .st-switch button { white-space: nowrap; flex: none; }
-@media (max-width: 480px) { .st-switch button { padding: .5rem .7rem; font-size: .84rem; } }
+@media (max-width: 480px) { .st-switch button { padding: .5rem .45rem; font-size: .8rem; }
+                            .st-switch.few button { padding: .5rem 1.1rem; font-size: .9rem; } }
+/* Πολύ στενές οθόνες (≤374px) με πολλά κουμπιά: σπάνε σε δύο σειρές αντί να κρύβεται το τελευταίο */
+@media (max-width: 374px) {
+    .st-switch { flex-wrap: wrap; justify-content: flex-start; width: auto; border: none; gap: 4px; overflow: visible; }
+    .st-switch button { border: 1px solid var(--primary-color) !important; border-radius: var(--r-sm); }
+}
 /* Κάρτα τέλους / αναμονής */
 .so-card { text-align: center; padding: 26px 20px; border-top: 5px solid var(--accent-color); }
 .so-card h2 { color: var(--primary-color); margin: 0 0 8px; }
@@ -4814,7 +4824,7 @@ function showToast(message, type = 'success') {
                 </div>
             </div> 
 
-            <div class="card">
+            <div class="card" id="scorersCard">
                 <div class="card-header">
                     <h2><i class="fa-solid fa-futbol h-ico" aria-hidden="true"></i>Σκόρερ</h2>
                 </div>
@@ -7208,9 +7218,10 @@ function seasonOutcome(d) {
     return out(false, '⏳', `Η Α΄ Φάση τελείωσε · ${aPos}η θέση`, 'Επόμενο: Β΄ Φάση · περιμένουμε το πρόγραμμα της ΕΠΣΜ', 'wait');
 }
 
-// ===== Διακόπτης βαθμολογιών (1/12/2026 γ΄) =====
-// Φαίνεται ΜΟΝΟ όταν υπάρχει δεύτερη βαθμολογία (νοκ άουτ ή φάση κατάταξης), δηλαδή μετά την
-// Α΄ Φάση. Ένας πίνακας τη φορά. Ανοίγει εκεί που παίζει ο Όλυμπος· η επιλογή του χρήστη
+// ===== Διακόπτης βαθμολογιών (1/12/2026 γ΄, ε΄) =====
+// Στην αρχική υπάρχει ΠΑΝΤΑ (από 1/12 ε΄ έχει και «Σκόρερ»): «Βαθμολογία · Σκόρερ» στην Α΄ Φάση,
+// «Νοκ άουτ · 5–8 · 9–16 · Β΄ Φάση · Α΄ Φάση · Σκόρερ» μετά. Στο Ιστορικό μόνο όταν υπάρχει
+// δεύτερη βαθμολογία (οι σκόρερ εκεί φαίνονται πάντα από κάτω). Ένας πίνακας τη φορά. Ανοίγει εκεί που παίζει ο Όλυμπος· η επιλογή του χρήστη
 // κρατιέται όσο μένει στη σελίδα. Ίδιος διακόπτης και στο Ιστορικό (viewsFor / autoViewFor).
 function viewsFor(d) {
     const v = [];
@@ -7227,7 +7238,7 @@ function autoViewFor(d, views) {
     return 'A';
 }
 function viewSwitchHTML(views, cur, fn) {
-    return `<div class="view-toggle st-switch" role="group" aria-label="Ποια βαθμολογία να δείχνει">` +
+    return `<div class="view-toggle st-switch${views.length <= 3 ? ' few' : ''}" role="group" aria-label="Ποια βαθμολογία να δείχνει">` +
         views.map(v => `<button type="button" class="${v.key === cur ? 'active' : ''}" aria-pressed="${v.key === cur}" onclick="${fn}('${v.key}')">${esc(v.label)}</button>`).join('') +
         `</div>`;
 }
@@ -7236,8 +7247,13 @@ function setStandingsView(k) { standingsViewPick = k; renderStandingsSwitch(); }
 function renderStandingsSwitch() {
     const box = document.getElementById('standingsSwitch');
     if (!box || !data) return;
+    // 1/12/2026 ε΄: «Σκόρερ» πάντα στο τέλος (επιλογή διαχειριστή αντί για λωρίδα), άρα ο διακόπτης
+    // υπάρχει από την αρχή: «Βαθμολογία · Σκόρερ», και μετά την Α΄ Φάση «… · Α΄ Φάση · Σκόρερ».
     const views = viewsFor(data);
-    const els = { KO: document.getElementById('knockoutContainer'), A: document.getElementById('standingsCard') };
+    if (views.length === 1) views[0].label = 'Βαθμολογία';
+    views.push({ key: 'SC', label: 'Σκόρερ' });
+    const els = { KO: document.getElementById('knockoutContainer'), A: document.getElementById('standingsCard'),
+                  SC: document.getElementById('scorersCard') };
     PHASES.forEach(p => { els[p.key] = document.querySelector(`.ph-card[data-phase="${p.key}"]`); });
     if (views.length < 2) {
         box.innerHTML = '';
