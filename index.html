@@ -1,7 +1,14 @@
 <!DOCTYPE html>
 <html lang="el">
 <head>
-    <!-- ΕΚΔΟΣΗ 30/11/2026 β΄ — Φωτογραφίες ειδήσεων: (1) μία φωτό φαίνεται ΟΛΟΚΛΗΡΗ στα Νέα, στο κέντρο με απλό φόντο
+    <!-- ΕΚΔΟΣΗ 1/12/2026 — Συνέχεια μετά την Α΄ Φάση (προκήρυξη ΕΠΣΜ): (1) ΙΣΟΒΑΘΜΙΑ κατά ΚΑΠ άρθρο 20 παρ. 10:
+         βαθμοί, ΔΤ, γκολ, γκολ εκτός (όπως ήδη) και ΜΕΤΑ κλήρωση της ΕΠΣΜ — φεύγουν νίκες, νίκες εκτός, δύναμη αντιπάλων.
+         Πλήρης ισοβαθμία: «=» δίπλα στη θέση, αλφαβητικά μόνο για εμφάνιση· το admin του νοκ άουτ προειδοποιεί όταν
+         αγγίζει τις θέσεις 1–17. Οι παλιές σεζόν στο Ιστορικό κρατούν τη σειρά της 17/10 (tiebreakRuleFor).
+         (2) Νοκ άουτ: ως και τα ημιτελικά γηπεδούχος ο ψηλότερος της Α΄ Φάσης — στην αποθήκευση ρωτά αν θα γυρίσει
+         ανάποδα ζευγάρια. Τελικός: «ουδέτερο γήπεδο» στο ταμπλό και «Ουδέτερο» αντί για Εντός/Εκτός στην κάρτα και στην εικόνα.
+         (3) Βαθμολογία: η γραμμή κάτω από το 16 γράφει «Β΄ Φάση» αντί για «αγώνες κατάταξης». Θέλει μόνο index.html.
+         Προηγούμενη: 30/11/2026 β΄ — Φωτογραφίες ειδήσεων: (1) μία φωτό φαίνεται ΟΛΟΚΛΗΡΗ στα Νέα, στο κέντρο με απλό φόντο
          (ΠΡΙΝ κοβόταν σε λωρίδα 400px· μια κάθετη φωτό στον υπολογιστή έδειχνε μόνο τη μέση της). (2) Πολλές φωτογραφίες
          σε μία είδηση: ψηφιδωτό σαν Facebook (μεγάλη αριστερά, μικρές δεξιά, «+N» στην 4η), πάτημα → μεγάλη προβολή με ‹ ›.
          Στο JSON: "photo" μένει κείμενο όταν είναι μία (όπως πριν) και γίνεται λίστα ["photos/…","photos/…"] όταν είναι πολλές.
@@ -635,6 +642,9 @@ input.autofilled { animation: autofillFlash 1.4s ease-out; }
 .indicator-green::before { background-color: #006400; } /* 1ος - Σκούρο Πράσινο */
 .indicator-blue::before { background-color: #00daff; }  /* 2ος & 3ος - Μπλε */
 .indicator-red::before { background-color: #ff0046; }   /* Τελευταίοι - Κόκκινο */
+/* 1/12/2026: «=» δίπλα στη θέση = ισοβαθμία σε όλα τα κριτήρια του ΚΑΠ 20 παρ. 10 (κρίνει η ΕΠΣΜ) */
+.st-tie { position: absolute; top: 4px; right: 3px; font-size: .78rem; line-height: 1; font-weight: 800; color: #9a7600; cursor: help; }
+@media (prefers-color-scheme: dark) { .st-tie { color: var(--accent-color, #ffd200); } }
 
 /* --- ΝΕΟ ΣΥΣΤΗΜΑ: ζώνη πρόκρισης, κενά, πρόοδος αγωνιστικής --- */
 #standingsTable tr.st-zone td {
@@ -742,6 +752,7 @@ input.autofilled { animation: autofillFlash 1.4s ease-out; }
     border-bottom: 2px solid var(--line);
 }
 .ko-final .ko-stage { border-bottom-color: var(--accent-color); }
+.ko-neutral { display: block; font-size: .68rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-muted); margin-top: 1px; } /* 1/12/2026 */
 .ko-ties { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 10px; }
 .ko-tie {
     border: 1px solid var(--line);
@@ -5464,7 +5475,8 @@ function showToast(message, type = 'success') {
         // =========================================================
         // ΣΗΜΕΙΩΣΕΙΣ — ΝΕΟ ΣΥΣΤΗΜΑ ΕΠΣΜ (σεζόν 2026-27, Κ15 LEAGUE 1)
         // 59 ομάδες σε ενιαία βαθμολογία (League Phase), 19 αγωνιστικές μονών αγώνων (κλήρωση 10/10).
-        // Θέσεις 1-16 -> συνεχίζουν για τον τίτλο. Θέσεις 17+ -> αγώνες κατάταξης.
+        // Θέσεις 1-16 -> νοκ άουτ για τον τίτλο. Θέσεις 17+ -> «Β΄ Φάση» (προκήρυξη ΕΠΣΜ, 1/12/2026:
+        //  6 αγωνιστικές, νέα βαθμολογία από το μηδέν· η ετικέτα έγινε «Β΄ Φάση» την 1/12).
         // (Ονομασίες: στις 1/10 και 8/10 «Β' Φάση» λεγόταν η κατάταξη 17+· στην ανακοίνωση
         //  της 9/10 «β' φάση» λέγεται η συνέχεια των 16. Γι' αυτό οι ετικέτες είναι ουδέτερες.)
         // Αλλαγές Οκτ. 2026:
@@ -5499,7 +5511,10 @@ function showToast(message, type = 'success') {
         // Πέναλτι: penHome / penAway στον αγώνα (null όταν δεν χρειάστηκαν).
         // Ζευγάρια: τα 16 προτείνονται από τη βαθμολογία (1-16, 2-15 ...).
         // 8, 4 και τελικός: τα γράφει ο διαχειριστής μετά την κλήρωση της ΕΠΣΜ.
-        // ΣΗΜΕΙΩΣΗ — ΜΠΟΡΕΙ ΝΑ ΑΛΛΑΞΕΙ: μονοί αγώνες, στην ισοπαλία πέναλτι (ΕΠΣΜ 1/10).
+        // Προκήρυξη ΕΠΣΜ για τη συνέχεια (1/12/2026): ως και τα ημιτελικά γηπεδούχος είναι όποιος
+        // τερμάτισε ΨΗΛΟΤΕΡΑ στην Α΄ Φάση (το admin το ελέγχει στην αποθήκευση και ρωτά αν θα
+        // τα γυρίσει)· ο τελικός σε γήπεδο της ΕΠΣΜ (neutral: «Ουδέτερο» αντί για Εντός/Εκτός).
+        // ΣΗΜΕΙΩΣΗ — ΜΠΟΡΕΙ ΝΑ ΑΛΛΑΞΕΙ: μονοί αγώνες, στην ισοπαλία πέναλτι (ΕΠΣΜ 1/10, ξανά 1/12).
         // Αν η ΕΠΣΜ τους κάνει διπλούς, θέλει δεύτερο σκέλος ανά ζευγάρι (δεν υπάρχει ακόμα).
         // Μικρός τελικός: δεν υπάρχει. Αν τον κρατήσει η ΕΠΣΜ, μπαίνει ως 5η γραμμή εδώ.
         // =========================================================
@@ -5690,7 +5705,7 @@ function showToast(message, type = 'success') {
             { key: 'R16', round: 101, label: 'Φάση των 16',  ties: 8, at: 'στη Φάση των 16' },
             { key: 'QF',  round: 102, label: 'Προημιτελικά', ties: 4, at: 'στα Προημιτελικά' },
             { key: 'SF',  round: 103, label: 'Ημιτελικά',    ties: 2, at: 'στα Ημιτελικά' },
-            { key: 'F',   round: 104, label: 'Τελικός',      ties: 1, at: 'στον Τελικό' }
+            { key: 'F',   round: 104, label: 'Τελικός',      ties: 1, at: 'στον Τελικό', neutral: true }
         ];
         function koStage(r)     { return r && r.stage ? (KO_STAGES.find(s => s.key === r.stage) || null) : null; }
         function koRound(key)   { return ((data && data.fixtures) || []).find(r => r.stage === key) || null; }
@@ -6410,23 +6425,31 @@ function updateStorageMeter(usedMB) {
         team.gd = team.gf - team.ga;
     });
 
-    return rankTable(Object.values(standings), leagueRounds());
+    return rankTable(Object.values(standings), leagueRounds(), tiebreakRuleFor(SEASON.season));
 }
 
 // =========================================================
-// ΙΣΟΒΑΘΜΙΑ — όπως η League Phase του Champions League (απόφαση 17/10/2026)
-// ΠΡΙΝ: βαθμοί -> «μεταξύ τους» ανά ΖΕΥΓΑΡΙ -> ΔΤ -> γκολ. Με 59 ομάδες που δεν
-// παίζουν όλες μεταξύ τους αυτό έβγαζε κύκλους (Α>Β στα γκολ, Β>Γ στη ΔΤ, Γ>Α στο
-// μεταξύ τους): σωστή σειρά δεν υπήρχε και η θέση κρινόταν από τη σειρά των ονομάτων
-// στη λίστα. Σε δοκιμές, περίπου μία σεζόν στις πέντε άλλαζε ακόμα και ποιοι μπαίνουν στους 16.
-// ΤΩΡΑ: κάθε κριτήριο είναι νούμερο της ίδιας της ομάδας, άρα η σειρά βγαίνει πάντα ίδια.
-// Σειρά (κανονισμός UEFA 2026/27, άρθρο 18): βαθμοί, ΔΤ, γκολ, γκολ εκτός, νίκες,
-// νίκες εκτός, βαθμοί αντιπάλων, ΔΤ αντιπάλων, γκολ αντιπάλων. Κάρτες και συντελεστή
-// δεν έχουμε: στη θέση τους μπαίνει η αλφαβητική σειρά, για να μην αποφασίζει η τύχη.
-// Αν η προκήρυξη της ΕΠΣΜ ορίσει άλλα κριτήρια, αλλάζει ΜΟΝΟ αυτή η συνάρτηση.
+// ΙΣΟΒΑΘΜΙΑ — ΚΑΠ άρθρο 20 παρ. 10 (απόφαση 1/12/2026, προκήρυξη ΕΠΣΜ για τη συνέχεια)
+// Η ΕΠΣΜ ορίζει: «σε περίπτωση ισοβαθμίας ισχύουν οι διατάξεις του άρθρου 20 παρ.10 του ΚΑΠ».
+// Η παρ. 10 είναι για πρωταθλήματα σε ομίλους χωρίς ενιαία κατάταξη (εμείς: 19 + 40 ομάδες
+// χωρίς κοινό αγώνα) και ακολουθεί την UEFA: (α) βαθμοί, (β) ΔΤ, (γ) γκολ, (δ) γκολ εκτός,
+// (ε) άνισοι όμιλοι: βαθμοί «με ίσο αριθμό ομάδων», (στ) ΚΛΗΡΩΣΗ.
+// Τα (α)-(δ) ήταν ήδη η σειρά του site από 17/10. Το (ε) ΔΕΝ μπαίνει: θέλει ερμηνεία της
+// ΕΠΣΜ (σκέτο 5ο κριτήριο ή διόρθωση βαθμών από την αρχή;) — θα φανεί στον επίσημο πίνακα.
+// Μετά το (δ): ίδια θέση = ισοβαθμία που κρίνει η ΕΠΣΜ με κλήρωση. Το site τις βάζει
+// αλφαβητικά ΜΟΝΟ για να βγαίνει πάντα ίδια σειρά, και τις σημαδεύει (t.kapTie = true)
+// ώστε η βαθμολογία να γράφει «=» και το admin του νοκ άουτ να προειδοποιεί.
+// Δεν μετράει «μεταξύ τους» (ούτε η παρ. 10 το έχει, ούτε θα είχε νόημα: έβγαζε κύκλους).
+//
+// Παλιές σεζόν (Ιστορικό, πριν το 2026-27): μένει η σειρά του Champions League της 17/10
+// (… γκολ εκτός, νίκες, νίκες εκτός, βαθμοί/ΔΤ/γκολ αντιπάλων, αλφαβητικά), για να μην
+// αλλάξει καμία θέση σε σεζόν που έχουν κλείσει. rule: 'kap10' (τρέχουσα) | 'uefa' (παλιές).
 // Τη χρησιμοποιούν η βαθμολογία, το νοκ άουτ (1-16) και το Ιστορικό.
 // =========================================================
-function rankTable(rows, rounds) {
+function tiebreakRuleFor(season) {
+    return String(season || '') >= '2026-27' ? 'kap10' : 'uefa';
+}
+function rankTable(rows, rounds, rule = 'kap10') {
     const byTeam = {}, ex = {};
     rows.forEach(t => { byTeam[t.team] = t; ex[t.team] = { awayGF: 0, awayW: 0, opp: [] }; });
     rounds.forEach(r => (r.matches || []).forEach(m => {
@@ -6439,6 +6462,23 @@ function rankTable(rows, rounds) {
         a.opp.push(m.home);
     }));
     const gd = t => (t ? t.gf - t.ga : 0);
+    const alpha = (x, y) => String(x.team).localeCompare(String(y.team), 'el');
+    // (α)-(δ): κοινά και στους δύο κανόνες
+    const kap = (x, y) => (y.points - x.points)
+        || (gd(y) - gd(x))
+        || (y.gf - x.gf)
+        || (ex[y.team].awayGF - ex[x.team].awayGF);
+
+    if (rule === 'kap10') {
+        const out = [...rows].sort((x, y) => kap(x, y) || alpha(x, y));
+        out.forEach((t, i) => {
+            t.kapKey = [t.points, gd(t), t.gf, ex[t.team].awayGF].join('/');
+            const prev = out[i - 1], next = out[i + 1];
+            t.kapTie = !!(t.played && ((prev && !kap(prev, t)) || (next && !kap(t, next))));
+        });
+        return out;
+    }
+
     rows.forEach(t => {
         const e = ex[t.team], opp = e.opp.map(o => byTeam[o]).filter(Boolean);
         e.oppPts = opp.reduce((s, o) => s + o.points, 0);
@@ -6447,16 +6487,13 @@ function rankTable(rows, rounds) {
     });
     return [...rows].sort((x, y) => {
         const a = ex[x.team], b = ex[y.team];
-        return (y.points - x.points)
-            || (gd(y) - gd(x))
-            || (y.gf - x.gf)
-            || (b.awayGF - a.awayGF)
+        return kap(x, y)
             || (y.won - x.won)
             || (b.awayW - a.awayW)
             || (b.oppPts - a.oppPts)
             || (b.oppGD - a.oppGD)
             || (b.oppGF - a.oppGF)
-            || String(x.team).localeCompare(String(y.team), 'el');
+            || alpha(x, y);
     });
 }
 
@@ -6481,7 +6518,7 @@ function displayStandings() {
     const tbody = document.getElementById('standingsBody');
     tbody.innerHTML = '';
 
-    // --- Νέο σύστημα: πράσινη ζώνη 1..Q, γραμμή «αγώνες κατάταξης», συμπαγής προβολή στο κινητό ---
+    // --- Νέο σύστημα: πράσινη ζώνη 1..Q, γραμμή «Β΄ Φάση» (ως 30/11 «αγώνες κατάταξης»), συμπαγής προβολή στο κινητό ---
     const Q = SEASON.qualify || 16;
     const totalTeams = standings.length;
     const hasZone = totalTeams > Q;
@@ -6512,7 +6549,7 @@ function displayStandings() {
             flushGap();
             const z = document.createElement('tr');
             z.className = 'st-zone';
-            z.innerHTML = `<td colspan="${COLS}"><span class="st-pin">Θέσεις ${Q + 1}–${totalTeams}: αγώνες κατάταξης</span></td>`;
+            z.innerHTML = `<td colspan="${COLS}"><span class="st-pin">Θέσεις ${Q + 1}–${totalTeams}: Β΄ Φάση</span></td>`;
             tbody.appendChild(z);
         }
         if (compact && !visible.has(index)) { hidden++; return; }
@@ -6543,7 +6580,7 @@ function displayStandings() {
 
         // ΔΕΔΟΜΕΝΑ: Αφαιρέσαμε το γκρι φόντο και το bold από τους βαθμούς
         row.innerHTML = `
-            <td class="pos-cell ${indicatorClass}">${index + 1}</td>
+            <td class="pos-cell ${indicatorClass}">${index + 1}${team.kapTie ? '<sup class="st-tie" title="Ισοβαθμία σε όλα τα κριτήρια του ΚΑΠ (άρθρο 20 παρ. 10): τη σειρά την κρίνει η ΕΠΣΜ με κλήρωση">=</sup>' : ''}</td>
             <td><span class="team-cell">${crestMini(team.team)}<span>${esc(team.team)}</span></span></td>
             <td style="font-size: 1.1rem;">${team.points}</td> <td>${team.played}</td>
             <td>${team.won}</td>
@@ -6569,7 +6606,8 @@ function displayStandings() {
 
     const lg = document.getElementById('standingsZoneLegend');
     if (lg) lg.textContent = hasZone
-        ? `. Πράσινη μπάρα: θέσεις 1–${Q}, συνεχίζουν για τον τίτλο. Θέσεις ${Q + 1}–${totalTeams}: αγώνες κατάταξης.` : '';
+        ? `. Πράσινη μπάρα: θέσεις 1–${Q}, νοκ άουτ για τον τίτλο. Θέσεις ${Q + 1}–${totalTeams}: Β΄ Φάση (νέα βαθμολογία, 6 αγωνιστικές).`
+          + (standings.some(t => t.kapTie) ? ' «=»: ισοβαθμία σε όλα τα κριτήρια του ΚΑΠ, κρίνει η ΕΠΣΜ με κλήρωση.' : '') : '';
 
     syncStandingsStickyPoints();
     renderRoundProgress();
@@ -6877,7 +6915,7 @@ function renderKnockout() {
         const ms = (r && r.matches) || [];
         const champ = s.key === 'F' && ms.length === 1 ? koWinner(ms[0]) : null;
         return `<section class="ko-col${ms.length ? '' : ' ko-empty'}${s.key === 'F' ? ' ko-final' : ''}">
-            <h3 class="ko-stage">${esc(s.label)}</h3>
+            <h3 class="ko-stage">${esc(s.label)}${s.neutral ? '<span class="ko-neutral">ουδέτερο γήπεδο</span>' : ''}</h3>
             <div class="ko-ties">
                 ${ms.length ? ms.map((m, i) => i === 0 && champ
                     ? `<div class="ko-final-wrap">${tie(m)}<div class="ko-champ">🏆 Πρωταθλητής<br><strong>${esc(champ)}</strong></div></div>`
@@ -9029,6 +9067,8 @@ if (!nextMatch) {
     
     const isHome = isMyTeam(nextMatch.home);
     const isSpecial = !!(data.specialMatch && data.specialMatch.home);
+    // Τελικός νοκ άουτ: γήπεδο της ΕΠΣΜ → «Ουδέτερο» αντί για Εντός/Εκτός (1/12/2026)
+    const isNeutral = !isSpecial && !!(nextRound && koStage(nextRound) && koStage(nextRound).neutral);
 
     // Τίτλος: η διοργάνωση (ή ο τύπος του εμβόλιμου). Υπότιτλος: αγωνιστική ή φάση.
     const title = isSpecial
@@ -9046,7 +9086,7 @@ if (!nextMatch) {
     let stadNote = pIdx > 0 ? stadiumRaw.slice(pIdx + 1).replace(/\)\s*$/, '').trim() : '';
     if (stadNote) stadNote = stadNote.charAt(0).toUpperCase() + stadNote.slice(1);
     const mapLink = (data.matchMapLink || '').trim();
-    currentNextMatchInfo = { title, sub, isHome, stadName, stadNote, mapLink };
+    currentNextMatchInfo = { title, sub, isHome, isNeutral, stadName, stadNote, mapLink };
 
     const placeInner = `
                 <span class="nx-ico"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span>
@@ -9078,7 +9118,7 @@ if (!nextMatch) {
             <div class="nx-sheet">
                 <div class="nx-meta">
                     <span class="nx-kind">${isFT ? '<span class="nx-ft">ΤΕΛΙΚΟ ΣΚΟΡ</span>' : isLive ? '<i class="nx-dot"></i>LIVE' : 'Επόμενος αγώνας'}</span>
-                    <span class="nx-tag">${isHome ? 'Εντός' : 'Εκτός'}</span>
+                    <span class="nx-tag">${isNeutral ? 'Ουδέτερο' : isHome ? 'Εντός' : 'Εκτός'}</span>
                 </div>
 
                 <div class="nx-head">
@@ -10002,9 +10042,9 @@ function computeArchiveTable(d) {
         else if (m.homeScore < m.awayScore) { a.won++;  h.lost++; a.points += 3; }
         else                                { h.drawn++; a.drawn++; h.points++; a.points++; }
     }));
-    // Ίδια σειρά με τη ζωντανή βαθμολογία (rankTable). Για παλιές σεζόν αλλάζει μόνο
-    // ό,τι ήταν ισόπαλο σε βαθμούς, ΔΤ ΚΑΙ γκολ — εκεί πριν αποφάσιζε η τύχη.
-    return rankTable(Object.values(st), (d.fixtures || []).filter(r => !r.stage));
+    // Ίδια συνάρτηση με τη ζωντανή βαθμολογία (rankTable). Από 1/12/2026: η 2026-27 και
+    // μετά με τον ΚΑΠ 20 παρ. 10, οι παλιότερες με τη σειρά Champions League της 17/10.
+    return rankTable(Object.values(st), (d.fixtures || []).filter(r => !r.stage), tiebreakRuleFor(d.season));
 }
 
 function renderHistorySeason(d) {
@@ -10586,6 +10626,26 @@ function koEligible(stage) {
     return list.sort((a, b) => (pos[a] || 999) - (pos[b] || 999)).map(t => ({ team: t, pos: pos[t] }));
 }
 
+// Ισοβαθμία (ΚΑΠ 20 παρ. 10) σε όλα τα κριτήρια μέσα στις 17 πρώτες θέσεις: αλλάζει ποιος
+// μπαίνει στους 16 ή ποιος παίζει με ποιον, και την κρίνει η ΕΠΣΜ με κλήρωση. (1/12/2026)
+function koTieWarning() {
+    const Q = SEASON.qualify || 16;
+    const t = calculateStandings();
+    const groups = [];
+    t.forEach((r, i) => {
+        if (!r.kapTie) return;
+        const g = groups[groups.length - 1];
+        if (g && g.key === r.kapKey && g.to === i) g.to = i + 1;
+        else groups.push({ key: r.kapKey, from: i + 1, to: i + 1 });
+    });
+    const hit = groups.filter(g => g.from <= Q + 1);
+    if (!hit.length) return '';
+    return 'Ισοβαθμία σε όλα τα κριτήρια του ΚΑΠ (άρθρο 20 παρ. 10) στις θέσεις ' +
+        hit.map(g => `${g.from}–${g.to}`).join(', ') +
+        (hit.some(g => g.from <= Q && g.to > Q) ? `. <strong>Αφορά το ποιος μπαίνει στους ${Q}.</strong>` : '') +
+        ' Τη σειρά την κρίνει η ΕΠΣΜ με κλήρωση. Το site τις έχει αλφαβητικά: έλεγξε την επίσημη βαθμολογία πριν αποθηκεύσεις.';
+}
+
 function renderKoAdmin() {
     const box = document.getElementById('koAdmin');
     if (!box || !data) return;
@@ -10598,6 +10658,8 @@ function renderKoAdmin() {
     let html = `<p class="ko-adm-help">
         Τα <strong>16</strong> προτείνονται από τη βαθμολογία (1ος-16ος, 2ος-15ος κ.ο.κ.).
         Για <strong>8, 4 και τελικό</strong> διαλέγεις εσύ τα ζευγάρια μετά την κλήρωση, ανάμεσα σε όσους προκρίθηκαν.
+        Ως και τα ημιτελικά <strong>γηπεδούχος είναι όποιος τερμάτισε ψηλότερα</strong>: αν τους βάλεις ανάποδα, στην αποθήκευση σε ρωτάω αν θα τους γυρίσω.
+        Ο τελικός γίνεται σε γήπεδο που ορίζει η ΕΠΣΜ.
         Σκορ, πέναλτι και σκόρερ περνιούνται στα <strong>Αποτελέσματα</strong>, όπως σε κάθε αγωνιστική.
         Ο αριθμός μπροστά από την ομάδα είναι η θέση της στη βαθμολογία.</p>`;
 
@@ -10617,6 +10679,7 @@ function renderKoAdmin() {
         }
         const opts = koEligible(s);
         if (si === 0 && pending) html += `<div class="ko-adm-note warn">Η Α΄ Φάση δεν έχει τελειώσει: λείπουν ${pending} αποτελέσματα, άρα η σειρά μπορεί ακόμα να αλλάξει.</div>`;
+        if (si === 0) { const tw = koTieWarning(); if (tw) html += `<div class="ko-adm-note warn">${tw}</div>`; }
         if (si > 0 && opts.length < s.ties * 2) html += `<div class="ko-adm-note">Έχουν προκριθεί ${opts.length} από ${s.ties * 2}. Οι υπόλοιποι εμφανίζονται μόλις περαστούν τα αποτελέσματα (και τα πέναλτι) ${esc(prevStage.at)}.</div>`;
 
         html += `<div class="ko-adm-row ko-adm-cols"><span>Γηπεδούχος</span><span></span><span>Φιλοξενούμενη</span></div>`;
@@ -10664,6 +10727,19 @@ function koSaveStage(key) {
     }
     if (errs.length) { alert('Δεν αποθηκεύτηκε:\n\n' + errs.join('\n')); return; }
     if (!pairs.length) { showToast('Δεν συμπλήρωσες κανένα ζευγάρι.', 'error'); return; }
+
+    // Προκήρυξη ΕΠΣΜ (1/12/2026): ως και τα ημιτελικά γηπεδούχος = ψηλότερη θέση στην Α΄ Φάση.
+    // Ρωτά πριν γυρίσει, γιατί η ΕΠΣΜ μπορεί να αλλάξει έδρα (π.χ. γήπεδο που δεν διατίθεται).
+    if (!s.neutral) {
+        const pos = {};
+        calculateStandings().forEach((t, i) => { pos[t.team] = i + 1; });
+        const wrong = pairs.filter(p => (pos[p.h] || 999) > (pos[p.a] || 999));
+        if (wrong.length && confirm('Ως και τα ημιτελικά γηπεδούχος είναι όποιος τερμάτισε ψηλότερα στην Α΄ Φάση.\n\n' +
+            wrong.map(p => `${p.h} (${pos[p.h] || '—'}η) - ${p.a} (${pos[p.a] || '—'}η)  →  ${p.a} - ${p.h}`).join('\n') +
+            '\n\nΟΚ = να τα γυρίσω · Άκυρο = να μείνουν όπως τα έγραψες (π.χ. αν η ΕΠΣΜ άλλαξε έδρα).')) {
+            wrong.forEach(p => { const t = p.h; p.h = p.a; p.a = t; });
+        }
+    }
 
     const hasData = m => m.homeScore !== null || m.awayScore !== null || m.isPostponed ||
         (m.scorers || []).length || (m.cleanSheetHolders || []).length;
@@ -12327,6 +12403,7 @@ function siMatchBits() {
         home: nm.home || d.home || '', away: nm.away || d.away || '',
         title: info.title || '', sub: info.sub || '',
         isHome: info.isHome !== undefined ? info.isHome : isMyTeam(nm.home || d.home),
+        isNeutral: !!info.isNeutral,
         when: [d.date, d.time].filter(Boolean).join(', '),
         stadName: info.stadName || (pIdx > 0 ? raw.slice(0, pIdx).trim() : raw),
         stadNote: info.stadNote || ''
@@ -12537,7 +12614,7 @@ async function drawMatchImage() {
     ctx.fillStyle = '#333333';
     siText(ctx, M.title || 'Επόμενος αγώνας', px, sy + 116, W - 2 * px, 600, 60, 40, SI_IN);
     ctx.fillStyle = '#666666';
-    siText(ctx, [M.sub, M.isHome ? 'Εντός' : 'Εκτός'].filter(Boolean).join(' | '), px, sy + 174, W - 2 * px, 400, 40, 28, SI_IN);
+    siText(ctx, [M.sub, M.isNeutral ? 'Ουδέτερο γήπεδο' : M.isHome ? 'Εντός' : 'Εκτός'].filter(Boolean).join(' | '), px, sy + 174, W - 2 * px, 400, 40, 28, SI_IN);
 
     let y = sy + 262;
     if (M.when) {
