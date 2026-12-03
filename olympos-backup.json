@@ -1277,7 +1277,7 @@
           "home": "ΜΑΡΑΘΩΝΑΣ",
           "away": "ΑΓΙΟΣ ΓΕΩΡΓΙΟΣ Ν.ΚΡΗΝΗΣ",
           "homeScore": 6,
-          "awayScore": 2,
+          "awayScore": 1,
           "isPostponed": false
         },
         {
@@ -1304,9 +1304,9 @@
         {
           "home": "ΛΙΜΑΝΙ ΠΟΣΕΙΔΩΝΑ",
           "away": "ΑΧΙΛΛΕΑΣ ΤΡΙΑΝΔΡΙΑΣ",
-          "homeScore": 0,
-          "awayScore": 10,
-          "isPostponed": false
+          "homeScore": null,
+          "awayScore": null,
+          "isPostponed": true
         },
         {
           "home": "ΑΝΑΓΕΝΝΗΣΗ ΝΕΩΝ ΕΠΙΒΑΤΩΝ 2021",
@@ -1463,9 +1463,10 @@
         {
           "home": "ΑΝΑΓΕΝΝΗΣΗ ΕΠΑΝΟΜΗΣ",
           "away": "ΑΝΑΓΕΝΝΗΣΗ ΡΥΣΙΟΥ",
-          "homeScore": null,
-          "awayScore": null,
-          "isPostponed": false
+          "homeScore": 0,
+          "awayScore": 3,
+          "isPostponed": false,
+          "isAwarded": true
         },
         {
           "home": "ΠΟΣΕΙΔΩΝΑΣ ΜΗΧΑΝΙΩΝΑΣ",
