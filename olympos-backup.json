@@ -1513,8 +1513,8 @@
         {
           "home": "ΑΕ ΠΥΛΑΙΑΣ",
           "away": "Μ.ΑΛΕΞΑΝΔΡΟΣ ΘΕΣΣΑΛΟΝΙΚΗΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 4,
+          "awayScore": 2,
           "isPostponed": false
         },
         {
@@ -1569,8 +1569,8 @@
         {
           "home": "ΝΕΑ ΠΟΛΙΤΕΙΑ ΕΥΟΣΜΟΥ",
           "away": "ΟΔΥΣΣΕΑΣ ΚΟΡΔΕΛΙΟΥ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 3,
+          "awayScore": 0,
           "isPostponed": false
         },
         {
@@ -1583,15 +1583,15 @@
         {
           "home": "ΝΤΙΝΟΣ ΚΟΥΗΣ",
           "away": "ΑΟ ΜΕΣΗΜΒΡΙΑΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 9,
+          "awayScore": 0,
           "isPostponed": false
         },
         {
           "home": "ΦΟΙΝΙΚΑΣ ΠΟΛΙΧΝΗΣ",
           "away": "Μ.ΑΛΕΞΑΝΔΡΟΣ ΜΕΛΙΣΣΟΧΩΡΙΟΥ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 0,
+          "awayScore": 0,
           "isPostponed": false
         },
         {
@@ -1618,8 +1618,8 @@
         {
           "home": "ΑΠΟΛΛΩΝ ΚΑΛΑΜΑΡΙΑΣ",
           "away": "ΠΑΕ ΠΑΟΚ Κ14",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 0,
+          "awayScore": 3,
           "isPostponed": false
         },
         {
