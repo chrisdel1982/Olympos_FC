@@ -1478,15 +1478,15 @@
         {
           "home": "ΑΓΙΟΣ ΓΕΩΡΓΙΟΣ Ν.ΚΡΗΝΗΣ",
           "away": "ΑΣΤΕΡΙΑ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 2,
+          "awayScore": 3,
           "isPostponed": false
         },
         {
           "home": "ΠΑΝΟΡΑΜΑ",
           "away": "ΕΛΠΙΔΑ ΤΟΥΜΠΑΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 2,
+          "awayScore": 3,
           "isPostponed": false
         },
         {
@@ -1506,8 +1506,8 @@
         {
           "home": "ΑΧΙΛΛΕΑΣ ΤΡΙΑΝΔΡΙΑΣ",
           "away": "ΦΟΙΝΙΚΑΣ ΤΟΥΜΠΑΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 9,
+          "awayScore": 0,
           "isPostponed": false
         },
         {
@@ -1534,15 +1534,15 @@
         {
           "home": "ΝΙΚΗ ΕΥΚΑΡΠΙΑΣ",
           "away": "ΑΟΚ ΑΓΙΟΥ ΑΘΑΝΑΣΙΟΥ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 2,
+          "awayScore": 1,
           "isPostponed": false
         },
         {
           "home": "ΑΕ ΝΕΩΝ ΣΙΝΔΟΥ",
           "away": "ΕΛΕΥΘΕΡΙΑΚΟΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 11,
+          "awayScore": 0,
           "isPostponed": false
         },
         {
@@ -1555,8 +1555,8 @@
         {
           "home": "ΠΑΟ ΚΟΥΦΑΛΙΩΝ",
           "away": "ΗΡΑΚΛΗΣ ΑΜΠΕΛΟΚΗΠΩΝ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 5,
+          "awayScore": 1,
           "isPostponed": false
         },
         {
@@ -1597,22 +1597,22 @@
         {
           "home": "ΜΑΚΕΔΟΝΙΚΟΣ",
           "away": "ΠΙΕΡΙΚΟΣ 1961",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 7,
+          "awayScore": 1,
           "isPostponed": false
         },
         {
           "home": "ΟΛΥΜΠΙΑΚΟΣ ΘΕΣΣΑΛΟΝΙΚΗΣ",
           "away": "ΣΚΙΟΥΡΟΙ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 3,
+          "awayScore": 6,
           "isPostponed": false
         },
         {
           "home": "ΠΟΤ ΗΡΑΚΛΗΣ",
           "away": "ΠΑΝΑΘΗΝΑΪΚΟΣ ΘΕΣΣΑΛΟΝΙΚΗΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 3,
+          "awayScore": 5,
           "isPostponed": false
         },
         {
@@ -1625,8 +1625,8 @@
         {
           "home": "ΑΚΑΔ. ΠΟΔ. ΘΕΣΣΑΛΟΝΙΚΗΣ 2020",
           "away": "ΔΙΑΠΛΑΣΙΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 5,
+          "awayScore": 2,
           "isPostponed": false
         },
         {
@@ -1639,8 +1639,8 @@
         {
           "home": "ΠΡΩΤΑΘΛΗΤΕΣ ΠΕΥΚΩΝ",
           "away": "ΑΚΑΔ. Γ. ΚΟΥΔΑΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 2,
+          "awayScore": 1,
           "isPostponed": false
         },
         {
