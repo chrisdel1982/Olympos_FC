@@ -1304,9 +1304,9 @@
         {
           "home": "ΛΙΜΑΝΙ ΠΟΣΕΙΔΩΝΑ",
           "away": "ΑΧΙΛΛΕΑΣ ΤΡΙΑΝΔΡΙΑΣ",
-          "homeScore": null,
-          "awayScore": null,
-          "isPostponed": true
+          "homeScore": 0,
+          "awayScore": 10,
+          "isPostponed": false
         },
         {
           "home": "ΑΝΑΓΕΝΝΗΣΗ ΝΕΩΝ ΕΠΙΒΑΤΩΝ 2021",
@@ -1492,8 +1492,8 @@
         {
           "home": "ΑΣ ΠΟΔ. ΤΟΥΜΠΑΣ",
           "away": "ΜΑΡΑΘΩΝΑΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 0,
+          "awayScore": 11,
           "isPostponed": false
         },
         {
