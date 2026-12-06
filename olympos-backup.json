@@ -1721,8 +1721,8 @@
         {
           "home": "ΠΑΝΣΕΡΡΑΪΚΟΣ",
           "away": "ΖΗΤΑ ΕΠΤΑ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 2,
+          "awayScore": 1,
           "isPostponed": false
         }
       ]
