@@ -1693,8 +1693,8 @@
         {
           "home": "ΠΡΩΤΕΑΣ",
           "away": "ΔΟΞΑ ΠΕΡΙΒΟΛΑΚΙΟΥ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 7,
+          "awayScore": 0,
           "isPostponed": false
         },
         {
@@ -1707,8 +1707,8 @@
         {
           "home": "ΑΛΕΞΑΝΔΡΟΣ ΚΙΛΚΙΣ",
           "away": "ΑΘΛΗΤΙΚΗ ΑΚΑΔΗΜΙΑ ΓΙΑΝΝΙΤΣΩΝ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 0,
+          "awayScore": 0,
           "isPostponed": false
         },
         {
