@@ -1471,8 +1471,8 @@
         {
           "home": "ΠΟΣΕΙΔΩΝΑΣ ΜΗΧΑΝΙΩΝΑΣ",
           "away": "ΓΕΡΜΑΝΙΚΗ ΑΚΑΔΗΜΙΑ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 2,
+          "awayScore": 2,
           "isPostponed": false
         },
         {
@@ -1499,8 +1499,8 @@
         {
           "home": "ΑΝΑΓΕΝΝΗΣΗ ΑΓ. ΙΩΑΝΝΗ",
           "away": "ΜΕΝΤΕΚΑΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 3,
+          "awayScore": 1,
           "isPostponed": false
         },
         {
@@ -1522,14 +1522,14 @@
           "away": "ΛΙΜΑΝΙ ΠΟΣΕΙΔΩΝΑ",
           "homeScore": null,
           "awayScore": null,
-          "isPostponed": false
+          "isPostponed": true
         },
         {
           "home": "ΧΑΝΘ",
           "away": "ΑΝΑΓΕΝΝΗΣΗ ΝΕΩΝ ΕΠΙΒΑΤΩΝ 2021",
           "homeScore": null,
           "awayScore": null,
-          "isPostponed": false
+          "isPostponed": true
         },
         {
           "home": "ΝΙΚΗ ΕΥΚΑΡΠΙΑΣ",
@@ -1548,8 +1548,8 @@
         {
           "home": "ΑΜΣ ΝΙΚΟΠΟΛΗ",
           "away": "ΑΕ ΦΙΛΥΡΟΥ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 4,
+          "awayScore": 0,
           "isPostponed": false
         },
         {
@@ -1564,7 +1564,7 @@
           "away": "ΑΙΑΣ ΕΥΟΣΜΟΥ",
           "homeScore": null,
           "awayScore": null,
-          "isPostponed": false
+          "isPostponed": true
         },
         {
           "home": "ΝΕΑ ΠΟΛΙΤΕΙΑ ΕΥΟΣΜΟΥ",
@@ -1716,7 +1716,7 @@
           "away": "ΚΕΝΤΑΥΡΟΣ ΛΑΓΚΑΔΑ",
           "homeScore": null,
           "awayScore": null,
-          "isPostponed": false
+          "isPostponed": true
         },
         {
           "home": "ΠΑΝΣΕΡΡΑΪΚΟΣ",
