@@ -176,6 +176,17 @@
     "ΦΟΙΝΙΚΑΣ ΤΟΥΜΠΑΣ",
     "ΧΑΝΘ"
   ],
+  "penalties": [
+    {
+      "team": "ΑΝΑΓΕΝΝΗΣΗ ΡΥΣΙΟΥ",
+      "points": 6,
+      "phase": "A",
+      "date": "2026-11-06",
+      "reason": "Πλαστοπροσωπία στον αγώνα με τη ΧΑΝΘ",
+      "season": "2026-27",
+      "link": "https://epsm.gr/article.asp?code=14937"
+    }
+  ],
   "fixtures": [
     {
       "round": 1,
