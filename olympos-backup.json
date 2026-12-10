@@ -1531,16 +1531,18 @@
         {
           "home": "ΜΠΕΜΠΗΔΕΣ 2000",
           "away": "ΛΙΜΑΝΙ ΠΟΣΕΙΔΩΝΑ",
-          "homeScore": null,
-          "awayScore": null,
-          "isPostponed": true
+          "homeScore": 3,
+          "awayScore": 0,
+          "isPostponed": false,
+          "isAwarded": true
         },
         {
           "home": "ΧΑΝΘ",
           "away": "ΑΝΑΓΕΝΝΗΣΗ ΝΕΩΝ ΕΠΙΒΑΤΩΝ 2021",
-          "homeScore": null,
-          "awayScore": null,
-          "isPostponed": true
+          "homeScore": 3,
+          "awayScore": 0,
+          "isPostponed": false,
+          "isAwarded": true
         },
         {
           "home": "ΝΙΚΗ ΕΥΚΑΡΠΙΑΣ",
@@ -1573,9 +1575,10 @@
         {
           "home": "ΑΚΡΙΤΕΣ ΣΥΚΕΩΝ",
           "away": "ΑΙΑΣ ΕΥΟΣΜΟΥ",
-          "homeScore": null,
-          "awayScore": null,
-          "isPostponed": true
+          "homeScore": 3,
+          "awayScore": 0,
+          "isPostponed": false,
+          "isAwarded": true
         },
         {
           "home": "ΝΕΑ ΠΟΛΙΤΕΙΑ ΕΥΟΣΜΟΥ",
@@ -1725,9 +1728,10 @@
         {
           "home": "ΠΟ ΜΑΛΑΚΟΠΗΣ ΠΥΛΑΙΑΣ",
           "away": "ΚΕΝΤΑΥΡΟΣ ΛΑΓΚΑΔΑ",
-          "homeScore": null,
-          "awayScore": null,
-          "isPostponed": true
+          "homeScore": 3,
+          "awayScore": 0,
+          "isPostponed": false,
+          "isAwarded": true
         },
         {
           "home": "ΠΑΝΣΕΡΡΑΪΚΟΣ",
@@ -1744,9 +1748,10 @@
         {
           "home": "ΠΟΣΕΙΔΩΝΑΣ ΜΗΧΑΝΙΩΝΑΣ",
           "away": "ΑΝΑΓΕΝΝΗΣΗ ΕΠΑΝΟΜΗΣ",
-          "homeScore": null,
-          "awayScore": null,
-          "isPostponed": false
+          "homeScore": 3,
+          "awayScore": 0,
+          "isPostponed": false,
+          "isAwarded": true
         },
         {
           "home": "ΑΝΑΓΕΝΝΗΣΗ ΡΥΣΙΟΥ",
