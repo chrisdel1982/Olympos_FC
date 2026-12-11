@@ -1574,10 +1574,9 @@
         {
           "home": "ΑΚΡΙΤΕΣ ΣΥΚΕΩΝ",
           "away": "ΑΙΑΣ ΕΥΟΣΜΟΥ",
-          "homeScore": 3,
+          "homeScore": 4,
           "awayScore": 0,
-          "isPostponed": false,
-          "isAwarded": true
+          "isPostponed": false
         },
         {
           "home": "ΝΕΑ ΠΟΛΙΤΕΙΑ ΕΥΟΣΜΟΥ",
