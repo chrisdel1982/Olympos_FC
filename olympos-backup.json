@@ -1776,36 +1776,36 @@
         {
           "home": "ΕΛΠΙΔΑ ΤΟΥΜΠΑΣ",
           "away": "ΑΝΑΓΕΝΝΗΣΗ ΑΓ. ΙΩΑΝΝΗ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 2,
+          "awayScore": 3,
           "isPostponed": false
         },
         {
           "home": "ΜΑΡΑΘΩΝΑΣ",
           "away": "ΑΧΙΛΛΕΑΣ ΤΡΙΑΝΔΡΙΑΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 0,
+          "awayScore": 0,
           "isPostponed": false
         },
         {
           "home": "ΜΕΝΤΕΚΑΣ",
           "away": "ΑΕ ΠΥΛΑΙΑΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 2,
+          "awayScore": 5,
           "isPostponed": false
         },
         {
           "home": "ΦΟΙΝΙΚΑΣ ΤΟΥΜΠΑΣ",
           "away": "ΜΠΕΜΠΗΔΕΣ 2000",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 0,
+          "awayScore": 3,
           "isPostponed": false
         },
         {
           "home": "Μ.ΑΛΕΞΑΝΔΡΟΣ ΘΕΣΣΑΛΟΝΙΚΗΣ",
           "away": "ΧΑΝΘ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 1,
+          "awayScore": 4,
           "isPostponed": false
         },
         {
@@ -1818,22 +1818,22 @@
         {
           "home": "ΑΕ ΝΕΩΝ ΣΙΝΔΟΥ",
           "away": "ΝΙΚΗ ΕΥΚΑΡΠΙΑΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 8,
+          "awayScore": 0,
           "isPostponed": false
         },
         {
           "home": "ΑΟΚ ΑΓΙΟΥ ΑΘΑΝΑΣΙΟΥ",
           "away": "ΑΜΣ ΝΙΚΟΠΟΛΗ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 1,
+          "awayScore": 1,
           "isPostponed": false
         },
         {
           "home": "ΕΛΕΥΘΕΡΙΑΚΟΣ",
           "away": "ΠΑΟ ΚΟΥΦΑΛΙΩΝ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 3,
+          "awayScore": 6,
           "isPostponed": false
         },
         {
@@ -1846,8 +1846,8 @@
         {
           "home": "ΗΡΑΚΛΗΣ ΑΜΠΕΛΟΚΗΠΩΝ",
           "away": "ΝΕΑ ΠΟΛΙΤΕΙΑ ΕΥΟΣΜΟΥ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 4,
+          "awayScore": 0,
           "isPostponed": false
         },
         {
@@ -1860,8 +1860,8 @@
         {
           "home": "ΟΔΥΣΣΕΑΣ ΚΟΡΔΕΛΙΟΥ",
           "away": "ΜΠΑΜ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 4,
+          "awayScore": 1,
           "isPostponed": false
         },
         {
@@ -1874,15 +1874,15 @@
         {
           "home": "ΟΛΥΜΠΙΑΚΟΣ ΘΕΣΣΑΛΟΝΙΚΗΣ",
           "away": "ΜΑΚΕΔΟΝΙΚΟΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 2,
+          "awayScore": 2,
           "isPostponed": false
         },
         {
           "home": "ΠΙΕΡΙΚΟΣ 1961",
           "away": "ΠΟΤ ΗΡΑΚΛΗΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 2,
+          "awayScore": 1,
           "isPostponed": false
         },
         {
@@ -1895,22 +1895,22 @@
         {
           "home": "ΠΑΝΑΘΗΝΑΪΚΟΣ ΘΕΣΣΑΛΟΝΙΚΗΣ",
           "away": "ΑΚΑΔ. ΠΟΔ. ΘΕΣΣΑΛΟΝΙΚΗΣ 2020",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 2,
+          "awayScore": 4,
           "isPostponed": false
         },
         {
           "home": "ΠΑΕ ΠΑΟΚ Κ14",
           "away": "ΠΡΩΤΕΑΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 4,
+          "awayScore": 2,
           "isPostponed": false
         },
         {
           "home": "ΔΙΑΠΛΑΣΙΣ",
           "away": "ΠΡΩΤΑΘΛΗΤΕΣ ΠΕΥΚΩΝ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 2,
+          "awayScore": 3,
           "isPostponed": false
         },
         {
@@ -1923,8 +1923,8 @@
         {
           "home": "ΑΚΑΔ. Γ. ΚΟΥΔΑΣ",
           "away": "ΠΟ ΜΑΛΑΚΟΠΗΣ ΠΥΛΑΙΑΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 0,
+          "awayScore": 7,
           "isPostponed": false
         },
         {
@@ -1937,8 +1937,8 @@
         {
           "home": "ΚΕΝΤΑΥΡΟΣ ΛΑΓΚΑΔΑ",
           "away": "ΖΗΤΑ ΕΠΤΑ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 0,
+          "awayScore": 14,
           "isPostponed": false
         },
         {
@@ -4331,7 +4331,7 @@
       "name": "Χρήστος Μπατσακίδης",
       "birthYear": 2012,
       "position": "Αμυντικός Μέσος (DM) / Ακραίος Αμυντικός - Αριστερός (LWB)",
-      "goals": 1,
+      "goals": 2,
       "cleanSheets": 0,
       "isCaptain": false,
       "nickname": "ΧΡΗΣΤΟΣ"
