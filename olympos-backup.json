@@ -1,12 +1,12 @@
 {
   "liveScore": {
-    "active": false,
+    "active": true,
     "home": "0",
     "away": "0",
     "half": "1",
     "duration": "20",
     "periods": "4",
-    "startTime": "14:15",
+    "startTime": "10:45",
     "goals": ""
   },
   "announcement": "",
