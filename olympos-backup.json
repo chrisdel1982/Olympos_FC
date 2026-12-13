@@ -1,20 +1,20 @@
 {
   "liveScore": {
-    "active": true,
+    "active": false,
     "home": "0",
     "away": "0",
-    "half": "FT",
+    "half": "1",
     "duration": "20",
     "periods": "4",
     "startTime": "12:30",
-    "goals": "68 21, 47 x, 23 21"
+    "goals": ""
   },
   "announcement": "",
-  "matchDate": "Κυριακή 13/12",
-  "matchTime": "10:45",
-  "matchStadium": "Γήπεδο Ελπίδας Εύοσμου ",
-  "matchMapLink": "https://maps.app.goo.gl/aRxwywTis3tm9qAr5?g_st=ic",
-  "countdownTarget": "2026-12-13T10:45",
+  "matchDate": "Σάββατο 19/12",
+  "matchTime": "13:00",
+  "matchStadium": "Δημοτικό Γήπεδο «Κωνσταντίνος Μιγκοτζίδης»",
+  "matchMapLink": "https://maps.app.goo.gl/Y2WnejLgGT55zhyC8?g_st=ic",
+  "countdownTarget": "2026-12-19T13:00",
   "specialMatch": {
     "type": "ΦΙΛΙΚΟΣ ΑΓΩΝΑΣ",
     "home": null,
@@ -1755,22 +1755,22 @@
         {
           "home": "ΑΝΑΓΕΝΝΗΣΗ ΡΥΣΙΟΥ",
           "away": "ΑΓΙΟΣ ΓΕΩΡΓΙΟΣ Ν.ΚΡΗΝΗΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 7,
+          "awayScore": 5,
           "isPostponed": false
         },
         {
           "home": "ΓΕΡΜΑΝΙΚΗ ΑΚΑΔΗΜΙΑ",
           "away": "ΠΑΝΟΡΑΜΑ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 3,
+          "awayScore": 1,
           "isPostponed": false
         },
         {
           "home": "ΑΣΤΕΡΙΑ",
           "away": "ΑΣ ΠΟΔ. ΤΟΥΜΠΑΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 8,
+          "awayScore": 0,
           "isPostponed": false
         },
         {
@@ -1853,9 +1853,29 @@
         {
           "home": "ΑΙΑΣ ΕΥΟΣΜΟΥ",
           "away": "ΟΛΥΜΠΟΣ ΔΕΝΔΡΟΠΟΤΑΜΟΥ",
-          "homeScore": null,
-          "awayScore": null,
-          "isPostponed": false
+          "homeScore": 1,
+          "awayScore": 2,
+          "scorers": [
+            "Νίκος Κυρτζαλιώτης",
+            "Νίκος Κυρτζαλιώτης"
+          ],
+          "cleanSheetHolders": [],
+          "goalLog": [
+            {
+              "min": "23'",
+              "side": "us",
+              "name": "Νίκος Κυρτζαλιώτης"
+            },
+            {
+              "min": "47'",
+              "side": "them"
+            },
+            {
+              "min": "68'",
+              "side": "us",
+              "name": "Νίκος Κυρτζαλιώτης"
+            }
+          ]
         },
         {
           "home": "ΟΔΥΣΣΕΑΣ ΚΟΡΔΕΛΙΟΥ",
@@ -4372,7 +4392,7 @@
       "birthYear": 2012,
       "position": "Επιθετικός Μέσος (AM) / Αμυντικός Μέσος (DM) / Κεντρικός Μέσος (CM)",
       "isCaptain": true,
-      "goals": 5,
+      "goals": 7,
       "cleanSheets": 0,
       "nickname": "ΚΥΡΤΖΑ"
     },
