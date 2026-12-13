@@ -3,10 +3,10 @@
     "active": true,
     "home": "0",
     "away": "0",
-    "half": "HT",
+    "half": "3",
     "duration": "20",
     "periods": "4",
-    "startTime": "12:05",
+    "startTime": "12:06",
     "goals": "23 21"
   },
   "announcement": "",
