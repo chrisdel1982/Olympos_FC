@@ -1,0 +1,743 @@
+# ΦΥΛΑΚΑΣ ΠΟΙΝΩΝ ΕΠΣΜ (14/12/2026)
+# Μία φορά την εβδομάδα (Δευτέρα 10:41 ώρα Ελλάδας, από cron-job.org) κάνει δύο ελέγχους για την Κ15 LEAGUE 1:
+#  1. Βαθμολογία ΕΠΣΜ: βαθμοί ομάδας ≠ 3×Νίκες + Ισοπαλίες → αφαίρεση βαθμών. Τη συγκρίνει με τις
+#     ποινές του site (olympos-backup.json → penalties). Αν διαφέρουν → Issue «⚖️», κλείνει μόνο του όταν συμφωνήσουν.
+#  2. Αποφάσεις πειθαρχικής (αρχείο ανακοινώσεων, τελευταίες 14 μέρες): νέα ποινή ΟΜΑΔΑΣ της Κ15 LEAGUE 1
+#     (βαθμοί, κατακύρωση, κεκλεισμένων, πρόστιμο, ένσταση) → Issue «📄», μία φορά για κάθε απόφαση.
+#     Αποκλεισμοί παικτών, άλλες κατηγορίες (Κ16, Κ17…), League 2 και ανδρικά αγνοούνται.
+# ΔΕΝ κάνει commit, ΔΕΝ αγγίζει το site.
+# Χειροκίνητα: Actions -> «Φύλακας ποινών ΕΠΣΜ» -> Run workflow.
+# Δοκιμή συναγερμού: Run workflow με τσεκαρισμένο «ΔΟΚΙΜΗ» και «μέρες» = 45. Κάνει πως το site δεν έχει
+# καμία ποινή → Issues «🧪 ΔΟΚΙΜΗ» (Ρυσίου −6 και η απόφαση της 6/11), που κλείνουν στο επόμενο κανονικό run.
+name: Φύλακας ποινών ΕΠΣΜ
+
+on:
+  schedule:
+    - cron: "17 7 * * 2"   # σε UTC = Τρίτη 09:17 Ελλάδα (χειμώνας) / 10:17 (καλοκαίρι) — εφεδρεία, η κανονική ώρα είναι από cron-job.org
+  workflow_dispatch:
+    inputs:
+      test_break:
+        description: "ΔΟΚΙΜΗ: κάνε πως το site δεν έχει καμία ποινή"
+        type: boolean
+        required: false
+        default: false
+      days:
+        description: "Πόσες μέρες πίσω να ψάξει αποφάσεις (1-60)"
+        required: false
+        default: "14"
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: epsm-penalties
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: olympos-backup.json
+          sparse-checkout-cone-mode: false
+      - name: Σύγκριση ποινών ΕΠΣΜ με το site
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NOTIFY_USER: chrisdel1982
+          EPSM_CATEGORY: Κ15 LEAGUE 1
+          PENALTY_PHASE: A
+          TEST_BREAK: ${{ inputs.test_break }}
+          LOOKBACK_DAYS: ${{ inputs.days }}
+        run: |
+          python3 - <<'PY'
+          # -*- coding: utf-8 -*-
+          """
+          ΦΥΛΑΚΑΣ ΠΟΙΝΩΝ ΕΠΣΜ — Κ15 LEAGUE 1 (14/12/2026)
+
+          Μία φορά την εβδομάδα κάνει δύο ελέγχους:
+
+          1. ΒΑΘΜΟΛΟΓΙΑ. Διαβάζει τη βαθμολογία της ΕΠΣΜ (table_ypodomon.asp). Για κάθε ομάδα
+             οι βαθμοί «από το ρεκόρ» είναι 3×Νίκες + Ισοπαλίες. Αν η ΕΠΣΜ δείχνει λιγότερους,
+             η διαφορά είναι αφαίρεση βαθμών (π.χ. Ρυσίου: 5-0-3 → 15, η ΕΠΣΜ γράφει 9 → −6).
+             Τη συγκρίνει με τις ποινές του site (olympos-backup.json → penalties, Α΄ Φάση).
+             Αν δεν συμφωνούν → Issue «⚖️», που κλείνει μόνο του όταν διορθωθεί το site.
+
+          2. ΑΠΟΦΑΣΕΙΣ. Ανοίγει το αρχείο ανακοινώσεων των τελευταίων ημερών, κρατά όσες έχουν
+             τίτλο για πειθαρχική / ποινές / ενστάσεις, και ψάχνει μέσα τους ποινή ΟΜΑΔΑΣ
+             (βαθμοί, κατακύρωση, μηδενισμός, κεκλεισμένων, πρόστιμο, επίπληξη, ένσταση) για
+             ομάδα της Κ15 LEAGUE 1. Οι αποκλεισμοί παικτών δεν μετράνε.
+             Κάθε νέα απόφαση → Issue «📄» μία φορά. Κλείνει μόνο του όταν μπει στο site ποινή
+             με link σε αυτή την απόφαση· αλλιώς το κλείνεις εσύ.
+
+          Δεν γράφει ΠΟΤΕ στο repo: ούτε commit, ούτε deploy. Μόνο Issues.
+          """
+          import hashlib
+          import html
+          import json
+          import os
+          import re
+          import sys
+          import time
+          import unicodedata
+          import urllib.parse
+          import urllib.request
+          from datetime import date, datetime, timedelta, timezone
+          from difflib import SequenceMatcher
+
+          # ---------------- ΡΥΘΜΙΣΕΙΣ ----------------
+          CATEGORY = os.environ.get("EPSM_CATEGORY", "Κ15 LEAGUE 1")
+          PHASE = os.environ.get("PENALTY_PHASE", "A")          # σε ποια φάση του site μετράει η βαθμολογία
+          BASE = os.environ.get("EPSM_BASE", "https://www.epsm.gr").rstrip("/")
+          TABLE_URL = BASE + "/table_ypodomon.asp?diorganosi=" + urllib.parse.quote(CATEGORY)
+          DAY_URL = BASE + "/arxeio_date.asp?imerominia={d}/{m}/{y}"
+          ART_URL = BASE + "/article.asp?code={c}"
+          PUBLIC_ART = "https://epsm.gr/article.asp?code={c}"
+          JSON_PATH = os.environ.get("SITE_JSON", "olympos-backup.json")
+          NOTIFY = os.environ.get("NOTIFY_USER", "")
+          API = os.environ.get("GITHUB_API_URL", "https://api.github.com").rstrip("/")
+          MARK_TABLE = "<!-- epsm-penalties -->"
+          MARK_NEWS = "<!-- epsm-penalty-news -->"
+          MARK_TEST = "<!-- test -->"
+          UA = "Mozilla/5.0 (OlymposFC penalties watcher; +https://www.olymposfc.gr)"
+          LAT2GR = str.maketrans("ABEZHIKMNOPTYXabezhikmnoptyx", "ΑΒΕΖΗΙΚΜΝΟΡΤΥΧΑΒΕΖΗΙΚΜΝΟΡΤΥΧ")
+
+          _m = re.search(r"(\d+)", CATEGORY)
+          AGE = _m.group(1) if _m else "15"
+          _m = re.search(r"LEAGUE\s*(\d)", CATEGORY.upper())
+          LEAGUE = _m.group(1) if _m else None
+
+          # Τίτλοι ανακοινώσεων που αξίζει να ανοίξουμε (χωρίς τόνους, κεφαλαία)
+          TITLE_KW = ("ΠΕΙΘΑΡΧ", "ΠΟΙΝ", "ΕΝΣΤΑΣ", "ΚΥΡΩΣ", "ΑΦΑΙΡΕΣ", "ΜΗΔΕΝΙΣ", "ΚΑΤΑΚΥΡ",
+                      "ΑΠΟΦΑΣ", "ΠΡΟΣΤΙΜ", "ΕΦΕΣ", "ΔΙΚΑΙΟΔΟΤ")
+          # Λέξεις που δείχνουν ποινή ΟΜΑΔΑΣ (όχι αποκλεισμό παίκτη)
+          TEAM_KW = re.compile(r"ΒΑΘΜ|ΚΑΤΑΚΥΡ|ΜΗΔΕΝΙ|ΚΕΚΛΕΙΣΜ|ΧΩΡΙΣ ΘΕΑΤ|ΠΡΟΣΤΙΜ|ΧΡΗΜΑΤΙΚ|ΕΠΙΠΛΗΞ"
+                               r"|ΑΠΑΓΟΡΕΥΣ|ΑΠΟΒΑΛΛΕΤΑΙ|ΑΠΟΧΩΡΗΣ|ΜΗ ΠΡΟΣΕΛΕΥΣ|ΜΗ ΕΜΦΑΝΙΣ|ΕΝΣΤΑΣ|\bΕΔΡ(?:Α|ΑΣ|ΕΣ)\b")
+          K_RE = re.compile(r"(?<![0-9Α-ΩA-Z])[ΚK]\s?-?\s?(\d{1,2})(?!\d)")
+          L_RE = re.compile(r"(?<![Α-ΩA-Z])(?:LEAGUE|L)\s?-?\s?(\d)(?!\d)")
+
+
+          def norm(s):
+              s = unicodedata.normalize("NFD", s or "")
+              s = "".join(c for c in s if unicodedata.category(c) != "Mn")
+              return re.sub(r"\s+", " ", s.upper().replace("\xa0", " ")).strip()
+
+
+          def compact(s):
+              """Σκελετός ονόματος: χωρίς «(1)», κενά, τελείες· λατινικά → ελληνικά."""
+              s = re.sub(r"\(\s*\d+\s*\)", " ", norm(s))
+              return re.sub(r"[^0-9Α-ΩA-Z]", "", s).translate(LAT2GR)
+
+
+          # ---------------- ΔΙΚΤΥΟ ----------------
+          def fetch(url, tries=3):
+              last = None
+              for i in range(tries):
+                  try:
+                      req = urllib.request.Request(url, headers={"User-Agent": UA})
+                      with urllib.request.urlopen(req, timeout=30) as r:
+                          raw = r.read()
+                          cs = r.headers.get_content_charset()
+                      if not cs:
+                          m = re.search(rb'charset=["\']?([\w-]+)', raw[:4000], re.I)
+                          cs = m.group(1).decode() if m else None
+                      for enc in [cs, "utf-8", "windows-1253", "iso-8859-7"]:
+                          if not enc:
+                              continue
+                          try:
+                              return raw.decode(enc)
+                          except (UnicodeDecodeError, LookupError):
+                              pass
+                      return raw.decode("utf-8", "replace")
+                  except Exception as e:  # noqa
+                      last = e
+                      if i + 1 < tries:
+                          time.sleep(5 * (i + 1))
+              raise RuntimeError(f"Δεν απάντησε η {url}: {last}")
+
+
+          def strip_tags(h):
+              h = re.sub(r"(?s)<[^>]+>", " ", h)
+              return re.sub(r"\s+", " ", html.unescape(h).replace("\xa0", " ")).strip()
+
+
+          def paragraphs(h):
+              """Κείμενο σε παραγράφους. Δεν σπάει στα <b>/<strong>, για να μένει η πρόταση ολόκληρη."""
+              h = re.sub(r"(?is)<(script|style|noscript)\b.*?</\1>", " ", h)
+              h = re.sub(r"(?i)<br\s*/?>|</(p|div|tr|li|h\d|table|ul|ol|td)>", "\n", h)
+              h = re.sub(r"(?s)<[^>]+>", " ", h)
+              h = html.unescape(h).replace("\xa0", " ")
+              return [re.sub(r"[ \t\r]+", " ", l).strip() for l in h.split("\n") if l.strip()]
+
+
+          # ---------------- ΟΜΑΔΕΣ ----------------
+          class Teams:
+              """Αντιστοιχεί τα ονόματα της ΕΠΣΜ στα ονόματα του site (όπως ο φύλακας αποτελεσμάτων)."""
+
+              def __init__(self, names):
+                  self.names = list(dict.fromkeys(n for n in names if n))
+                  self.by_c = {compact(n): n for n in self.names}
+                  self.cache = {}
+                  self.patterns = {n: team_pattern(n) for n in self.names}
+
+              def resolve(self, raw):
+                  c = compact(raw)
+                  if not c:
+                      return None, 0.0
+                  if c in self.cache:
+                      return self.cache[c]
+                  if c in self.by_c:
+                      res = (self.by_c[c], 1.0)
+                  else:
+                      best, score = None, 0.0
+                      for k, n in self.by_c.items():
+                          r = SequenceMatcher(None, c, k).ratio()
+                          if r > score:
+                              best, score = n, r
+                      res = (best, score) if score >= 0.88 else (None, score)
+                  self.cache[c] = res
+                  return res
+
+              def mentioned(self, text_words):
+                  """Ποιες ομάδες αναφέρονται σε ένα κείμενο, με όποια πτώση («της Αναγέννησης Ρυσίου»)."""
+                  hits = [n for n, p in self.patterns.items() if p and all(tok_hit(t, text_words) for t in p)]
+                  keys = {n: {t[0] for t in self.patterns[n]} for n in hits}
+                  # Κράτα την πιο συγκεκριμένη: «ΗΡΑΚΛΗΣ ΑΜΠΕΛΟΚΗΠΩΝ» νικά το «ΠΟΤ ΗΡΑΚΛΗΣ» όταν ταιριάζουν και τα δύο.
+                  return [n for n in hits if not any(m != n and keys[n] < keys[m] for m in hits)]
+
+
+          # Κλίσεις: κατάληξη ονομαστικής → καταλήξεις που δεχόμαστε στο κείμενο
+          PARADIGMS = [
+              ("ΟΣ", ("ΟΣ", "ΟΥ", "Ο", "Ε", "ΟΙ", "ΩΝ", "ΟΥΣ")),
+              ("ΗΣ", ("ΗΣ", "Η", "ΕΣ", "ΩΝ")),
+              ("ΑΣ", ("ΑΣ", "Α", "ΕΣ", "ΩΝ")),
+              ("ΙΑ", ("ΙΑ", "ΙΑΣ", "ΙΕΣ", "ΙΩΝ")),
+              ("ΟΙ", ("ΟΙ", "ΩΝ", "ΟΥΣ")),
+              ("ΕΣ", ("ΕΣ", "ΩΝ")),
+              ("ΙΣ", ("ΙΣ", "ΕΩΣ", "Ι", "ΙΔΟΣ", "ΗΣ", "Η")),
+              ("Α", ("Α", "ΑΣ", "ΕΣ", "ΩΝ", "ΑΤΟΣ", "ΑΤΑ")),
+              ("Η", ("Η", "ΗΣ", "ΕΣ", "ΩΝ")),
+              ("Ο", ("Ο", "ΟΥ", "Α", "ΩΝ")),
+              ("Ι", ("Ι", "ΙΟΥ", "ΙΑ", "ΙΩΝ")),
+          ]
+
+
+          def team_pattern(name):
+              """Λέξεις που ΠΡΕΠΕΙ να βρεθούν: (ρίζα, δεκτές καταλήξεις ή None = ακριβώς, prefix?)."""
+              n = re.sub(r"\(\s*\d+\s*\)", " ", norm(name)).translate(LAT2GR)
+              out = []
+              for m in re.finditer(r"([Α-ΩA-Z]+)(\.)?", n):
+                  w, dot = m.group(1), m.group(2)
+                  if dot or len(w) < 4:      # συντομογραφίες (ΑΚΑΔ., ΠΟΔ.) και ΑΕ/ΑΟ/ΠΑΕ: προαιρετικά
+                      continue
+                  if re.fullmatch(r"[ΚK]\d+", w):
+                      continue
+                  for end, alts in PARADIGMS:
+                      if w.endswith(end) and len(w) - len(end) >= 3:
+                          out.append((w[: -len(end)], alts))
+                          break
+                  else:
+                      out.append((w, None))
+              return out
+
+
+          def tok_hit(tok, words):
+              stem, alts = tok
+              if alts is None:
+                  return stem in words
+              for w in words:
+                  if w.startswith(stem) and w[len(stem):] in alts:
+                      return True
+              return False
+
+
+          def words_of(text_norm):
+              return set(re.findall(r"[Α-ΩA-Z0-9]+", text_norm.translate(LAT2GR)))
+
+
+          # ---------------- 1. ΒΑΘΜΟΛΟΓΙΑ ΕΠΣΜ ----------------
+          RANK_NAME = re.compile(r"^(\d{1,2})\s*[.)]\s*(\D.*)$")
+          INT_RE = re.compile(r"^[-−]?\d+$")
+          WDL_RE = re.compile(r"^(\d+)\s*-\s*(\d+)\s*-\s*(\d+)$")
+
+
+          def row_from_cells(cells):
+              cells = [c for c in cells if c and c != "■"]
+              rest = None
+              for i, c in enumerate(cells):
+                  m = RANK_NAME.match(c)
+                  if m and re.search(r"[Α-ΩA-Zα-ωa-z]", m.group(2)):
+                      name, rest = m.group(2).strip(), cells[i + 1:]
+                      break
+                  if re.fullmatch(r"\d{1,2}\s*[.)]?", c) and i + 1 < len(cells) and re.search(r"[Α-ΩA-Zα-ω]", cells[i + 1]) \
+                          and not INT_RE.match(cells[i + 1]):
+                      name, rest = cells[i + 1].strip(), cells[i + 2:]
+                      break
+              if rest is None:
+                  return None
+              ints, wdl = [], None
+              for c in rest:
+                  c2 = c.replace("−", "-").strip()
+                  m = WDL_RE.match(c2)
+                  if m:
+                      wdl = tuple(int(x) for x in m.groups())
+                      break
+                  if INT_RE.match(c2.replace(" ", "")):
+                      ints.append(int(c2.replace(" ", "").replace("−", "-")))
+              if not wdl or len(ints) < 2:
+                  return None
+              pts, played = ints[0], ints[1]
+              if sum(wdl) != played:
+                  return None
+              return {"raw": name, "pts": pts, "played": played, "w": wdl[0], "d": wdl[1], "l": wdl[2]}
+
+
+          FLAT_ROW = re.compile(r"(?<!\d)(\d{1,2})\s*\.\s*(\S.*?)\s+([-−]?\d+)\s+(\d+)\s+\d+\s*-\s*\d+\s+(\d+)\s*-\s*(\d+)\s*-\s*(\d+)")
+
+
+          def parse_standings(page):
+              """→ λίστα {raw, pts, played, w, d, l}. Δύο τρόποι, κρατά όποιον βρίσκει περισσότερες ομάδες."""
+              body = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", page)
+              a = []
+              for chunk in re.split(r"(?i)<tr\b", body)[1:]:
+                  cells = [strip_tags("<td" + c) for c in re.split(r"(?i)<t[dh]\b", chunk)[1:]]
+                  r = row_from_cells(cells)
+                  if r:
+                      a.append(r)
+              flat = strip_tags(body)
+              b = []
+              for m in FLAT_ROW.finditer(flat):
+                  w, d, l = int(m.group(5)), int(m.group(6)), int(m.group(7))
+                  played = int(m.group(4))
+                  if w + d + l == played:
+                      b.append({"raw": m.group(2).strip(), "pts": int(m.group(3).replace("−", "-")), "played": played,
+                                "w": w, "d": d, "l": l})
+              rows = a if len(a) >= len(b) else b
+              seen, out = set(), []
+              for r in rows:
+                  k = compact(r["raw"])
+                  if k not in seen:
+                      seen.add(k)
+                      out.append(r)
+              return out
+
+
+          def site_deductions(d, teams, test=False):
+              """Αφαίρεση βαθμών του site ανά ομάδα, για τη σεζόν και τη φάση που φυλάμε."""
+              season = d.get("season")
+              ded = {}
+              for p in ([] if test else (d.get("penalties") or [])):
+                  if (p.get("phase") or "A") != PHASE:
+                      continue
+                  if p.get("season") and season and p.get("season") != season:
+                      continue
+                  name, _ = teams.resolve(p.get("team") or "")
+                  name = name or p.get("team")
+                  try:
+                      pts = int(p.get("points") or 0)
+                  except (TypeError, ValueError):
+                      pts = 0
+                  ded[name] = ded.get(name, 0) + pts
+              return ded
+
+
+          def compare_table(rows, teams, site_ded):
+              problems, info, found = [], [], set()
+              for r in rows:
+                  name, q = teams.resolve(r["raw"])
+                  expected = 3 * r["w"] + r["d"]
+                  epsm_ded = expected - r["pts"]
+                  rec = f"{r['w']}-{r['d']}-{r['l']}"
+                  if not name:
+                      if epsm_ded:
+                          problems.append({"team": r["raw"], "rec": rec, "pts": r["pts"], "exp": expected,
+                                           "epsm": epsm_ded, "site": None,
+                                           "text": "Ομάδα της ΕΠΣΜ που δεν αναγνωρίζω στο site."})
+                      else:
+                          info.append(f"Δεν αναγνωρίζω την ομάδα «{r['raw']}» της ΕΠΣΜ (χωρίς αφαίρεση, δεν πειράζει).")
+                      continue
+                  found.add(name)
+                  s = site_ded.get(name, 0)
+                  if epsm_ded != s:
+                      if epsm_ded < 0:
+                          why = f"Η ΕΠΣΜ δίνει {-epsm_ded} βαθμούς ΠΑΡΑΠΑΝΩ από το ρεκόρ (λάθος της ΕΠΣΜ;)."
+                      elif s == 0:
+                          why = "Η ΕΠΣΜ αφαιρεί βαθμούς, το site όχι."
+                      elif epsm_ded == 0:
+                          why = "Το site αφαιρεί βαθμούς, η ΕΠΣΜ όχι (δεν ενημέρωσε ακόμα τη βαθμολογία; άρση σε έφεση;)."
+                      else:
+                          why = "Άλλη αφαίρεση στην ΕΠΣΜ, άλλη στο site."
+                      problems.append({"team": name, "rec": rec, "pts": r["pts"], "exp": expected,
+                                       "epsm": epsm_ded, "site": s, "text": why})
+                  elif epsm_ded:
+                      info.append(f"{name}: −{epsm_ded} και στην ΕΠΣΜ και στο site ✔")
+              for name, s in site_ded.items():
+                  if s and name not in found:
+                      problems.append({"team": name, "rec": "—", "pts": None, "exp": None, "epsm": None, "site": s,
+                                       "text": "Το site έχει ποινή για ομάδα που δεν βρήκα στη βαθμολογία της ΕΠΣΜ."})
+              problems.sort(key=lambda p: p["team"])
+              return problems, info
+
+
+          # ---------------- 2. ΑΠΟΦΑΣΕΙΣ ----------------
+          ANCHOR = re.compile(r"(?is)<a\b[^>]*href\s*=\s*[\"']?[^\"'>]*article\.asp\?code=(\d+)[^>]*>(.*?)</a>")
+
+
+          def day_list(today, days):
+              return [today - timedelta(days=i) for i in range(days)]
+
+
+          def anchors(part):
+              out = {}
+              for code, inner in ANCHOR.findall(part):
+                  t = strip_tags(inner)
+                  if t or code not in out:
+                      out[code] = t or out.get(code, "")
+              return out
+
+
+          def parse_day(page):
+              """→ ({code: τίτλος} της μέρας, {codes του μενού}). Η λίστα ξεκινά μετά το «Βρέθηκαν οι παρακάτω…»."""
+              m = re.search(r"(?<![Δδ]εν )(?:Βρ[έε]θηκαν|ΒΡΕΘΗΚΑΝ)", page)
+              if not m:
+                  return anchors(page), set()
+              return anchors(page[m.start():]), set(anchors(page[:m.start()]))
+
+
+          def scan_archive(today, days, fetcher):
+              """→ ({code: (τίτλος, ημερομηνία)}, πόσες μέρες απέτυχαν)"""
+              per_day, failed, streak, menu = [], 0, 0, set()
+              for dday in day_list(today, days):
+                  url = DAY_URL.format(d=dday.day, m=dday.month, y=dday.year)
+                  try:
+                      items, m = parse_day(fetcher(url, 2))
+                      per_day.append((dday, items))
+                      menu |= m
+                      streak = 0
+                  except RuntimeError as e:
+                      print("⚠️ ", e)
+                      failed += 1
+                      streak += 1
+                      if streak >= 3:
+                          raise RuntimeError("Το αρχείο ανακοινώσεων της ΕΠΣΜ δεν απαντά (3 μέρες στη σειρά).")
+                  time.sleep(0.4)
+              # Ό,τι υπάρχει σε ΚΑΘΕ σελίδα είναι μενού, όχι ανακοίνωση της μέρας.
+              common = set.intersection(*[set(p) for _, p in per_day]) if len(per_day) >= 3 else set()
+              common |= menu
+              arts = {}
+              for dday, p in per_day:
+                  for code, t in p.items():
+                      if code not in common and code not in arts:
+                          arts[code] = (t, dday)
+              return arts, failed
+
+
+          def title_relevant(t):
+              n = norm(t)
+              return any(k in n for k in TITLE_KW)
+
+
+          def kset(text_norm):
+              return {int(x) for x in K_RE.findall(text_norm)}
+
+
+          def lset(text_norm):
+              return {x for x in L_RE.findall(text_norm)}
+
+
+          def points_in(text_norm):
+              for rx in (r"\(\s*[-−]\s*(\d+)\s*\)\s*ΒΑΘΜ", r"\(\s*(\d+)\s*\)\s*ΒΑΘΜ", r"[-−]\s*(\d+)\s*ΒΑΘΜ", r"\b(\d+)\s*ΒΑΘΜ"):
+                  m = re.search(rx, text_norm)
+                  if m:
+                      return int(m.group(1))
+              return None
+
+
+          def find_items(page, title, teams):
+              """Αποφάσεις μέσα σε ένα άρθρο που αφορούν ομάδα της κατηγορίας μας."""
+              paras = paragraphs(page)
+              nt = norm(title)
+              if nt:
+                  for i, p in enumerate(paras):
+                      if norm(p) == nt:
+                          paras = paras[i + 1:]     # ό,τι είναι πριν τον τίτλο είναι μενού
+                          break
+              np_ = [norm(p) for p in paras]
+              items, skipped = [], []
+              for i, p in enumerate(np_):
+                  if not TEAM_KW.search(p):
+                      continue
+                  if teams.mentioned(words_of(p)):
+                      block = [i]
+                  elif len(p) <= 120 and i + 1 < len(np_):
+                      block = [i, i + 1]      # επικεφαλίδα («Απόφαση για ένσταση») + το σώμα της
+                  else:
+                      continue
+                  btxt = " ".join(np_[k] for k in block)
+                  found = teams.mentioned(words_of(btxt))
+                  if not found:
+                      continue
+                  name_ks = kset(" ".join(norm(t) for t in found))
+                  ks = kset(btxt) - name_ks
+                  ls = lset(btxt)
+                  ctx = btxt
+                  # Επικεφαλίδες πάνω από την απόφαση: σύντομες παράγραφοι χωρίς όνομα ομάδας
+                  heads = [np_[k] for k in (i - 1, i - 2)
+                           if k >= 0 and len(np_[k]) <= 140 and not teams.mentioned(words_of(np_[k]))]
+                  if not ks:
+                      for h in heads:
+                          kk = kset(h)
+                          if kk:
+                              ks, ls, ctx = kk, ls | lset(h), h + " " + btxt
+                              break
+                  age = int(AGE)
+                  if ks and age not in ks:
+                      continue                                   # άλλη κατηγορία (Κ16, Κ17, …)
+                  if ks and LEAGUE and ls and LEAGUE not in ls:
+                      skipped.append(f"{', '.join(found)}: Κ{AGE} αλλά League {'/'.join(sorted(ls))} — αγνοείται")
+                      continue
+                  if not ks:
+                      if "ΥΠΟΔΟΜ" not in ctx and not any("ΥΠΟΔΟΜ" in h for h in heads):
+                          continue                               # ανδρικά: όχι για εμάς
+                      cat = "Υποδομών — η κατηγορία δεν γράφεται, έλεγξέ το"
+                  else:
+                      cat = f"Κ{AGE}" + (f" League {LEAGUE}" if LEAGUE and LEAGUE in ls else "")
+                  excerpt = " ".join(paras[k] for k in block if teams.mentioned(words_of(np_[k]))) \
+                      or " ".join(paras[k] for k in block)
+                  pts = points_in(btxt) if "ΒΑΘΜ" in btxt else None
+                  definite = not cat.startswith("Υποδομών")
+                  # Η ίδια απόφαση σε διπλανές παραγράφους (π.χ. «…Κ 15 / League 1…» και μετά «…αφαιρούνται (-6) βαθμοί…»)
+                  # ή δεύτερη φορά στη σελίδα: ενώνονται σε μία.
+                  hit = None
+                  for it in items:
+                      if set(found) & set(it["teams"]) and (i - it["last"] <= 2 or set(found) <= set(it["teams"])):
+                          hit = it
+                          break
+                  if hit is None:
+                      items.append({"teams": sorted(found), "cat": cat, "definite": definite, "points": pts,
+                                    "parts": [excerpt], "last": i})
+                  else:
+                      hit["teams"] = sorted(set(hit["teams"]) | set(found))
+                      if definite and not hit["definite"]:
+                          hit["cat"], hit["definite"] = cat, True
+                      if hit["points"] is None:
+                          hit["points"] = pts
+                      if not any(norm(excerpt) in norm(x) for x in hit["parts"]):
+                          hit["parts"] = [x for x in hit["parts"] if norm(x) not in norm(excerpt)] + [excerpt]
+                      hit["last"] = i
+              for it in items:
+                  it["excerpt"] = " … ".join(it["parts"])
+              return items, skipped
+
+
+          # ---------------- GITHUB ISSUES ----------------
+          def gh(method, path, body=None):
+              repo, token = os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_TOKEN"]
+              req = urllib.request.Request(
+                  f"{API}/repos/{repo}{path}", method=method,
+                  data=json.dumps(body).encode() if body is not None else None,
+                  headers={"Authorization": f"Bearer {token}",
+                           "Accept": "application/vnd.github+json",
+                           "User-Agent": "epsm-penalties"})
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  return json.loads(r.read() or b"null")
+
+
+          def our_issues():
+              out = []
+              for page in range(1, 4):
+                  batch = gh("GET", f"/issues?state=all&per_page=100&page={page}&creator=github-actions%5Bbot%5D")
+                  out += [i for i in batch if (MARK_TABLE in (i.get("body") or "") or MARK_NEWS in (i.get("body") or ""))
+                          and "pull_request" not in i]
+                  if len(batch) < 100:
+                      break
+              return out
+
+
+          def close(i, text, reason="completed"):
+              gh("POST", f"/issues/{i['number']}/comments", {"body": text})
+              gh("PATCH", f"/issues/{i['number']}", {"state": "closed", "state_reason": reason})
+              i["state"] = "closed"
+
+
+          def art_codes(body):
+              return set(re.findall(r"<!-- art:(\d+) -->", body or ""))
+
+
+          def covered_codes(d):
+              out = set()
+              for p in d.get("penalties") or []:
+                  m = re.search(r"code=(\d+)", p.get("link") or "")
+                  if m:
+                      out.add(m.group(1))
+              return out
+
+
+          def fmt_ded(x):
+              if x is None:
+                  return "—"
+              return f"−{x}" if x > 0 else ("0" if x == 0 else f"+{-x}")
+
+
+          # ---------------- MAIN ----------------
+          def main():
+              dry = "--dry-run" in sys.argv or not os.environ.get("GITHUB_TOKEN")
+              test = (os.environ.get("TEST_BREAK") or "").strip().lower() in ("1", "true", "yes", "ναι")
+              try:
+                  days = max(1, min(60, int(os.environ.get("LOOKBACK_DAYS") or 14)))
+              except ValueError:
+                  days = 14
+              try:
+                  from zoneinfo import ZoneInfo
+                  tz = ZoneInfo("Europe/Athens")
+              except Exception:  # noqa
+                  tz = timezone(timedelta(hours=2))
+              today = date.fromisoformat(os.environ["TODAY"]) if os.environ.get("TODAY") else datetime.now(tz).date()
+
+              d = json.load(open(JSON_PATH, encoding="utf-8"))
+              names = list(d.get("teams") or [])
+              for r in d.get("fixtures") or []:
+                  for m in r.get("matches") or []:
+                      names += [m.get("home"), m.get("away")]
+              teams = Teams(names)
+              site_ded = site_deductions(d, teams, test)
+              covered = set() if test else covered_codes(d)
+              if test:
+                  print("🧪 ΔΟΚΙΜΗ: κάνω πως το site δεν έχει καμία ποινή.")
+
+              # ---- 1. βαθμολογία
+              rows = parse_standings(fetch(TABLE_URL))
+              print(f"Βαθμολογία ΕΠΣΜ ({CATEGORY}): {len(rows)} ομάδες · site: {len(teams.names)} ομάδες, "
+                    f"ποινές Φάσης {PHASE}: {sum(1 for v in site_ded.values() if v)}")
+              if len(rows) < max(5, int(0.8 * len(set(d.get('teams') or [])))):
+                  raise RuntimeError(f"Βρήκα μόνο {len(rows)} ομάδες στη βαθμολογία της ΕΠΣΜ — άλλαξε μορφή;")
+              problems, info = compare_table(rows, teams, site_ded)
+              for i in info:
+                  print("ℹ️ ", i)
+
+              # ---- 2. αποφάσεις
+              arts, failed = scan_archive(today, days, fetch)
+              rel = {c: v for c, v in arts.items() if title_relevant(v[0])}
+              print(f"Αρχείο ΕΠΣΜ: {len(arts)} ανακοινώσεις σε {days} μέρες ({failed} μέρες δεν άνοιξαν), "
+                    f"{len(rel)} για πειθαρχική/ποινές")
+              found = []   # (code, title, date, items)
+              for code, (t, dday) in sorted(rel.items(), key=lambda kv: int(kv[0])):
+                  try:
+                      items, skipped = find_items(fetch(ART_URL.format(c=code), 2), t, teams)
+                  except RuntimeError as e:
+                      print("⚠️ ", e)
+                      continue
+                  for s in dict.fromkeys(skipped):
+                      print(f"ℹ️  #{code}: {s}")
+                  print(f"  #{code} {dday:%d/%m} «{t}»: {len(items)} για ομάδες Κ{AGE}")
+                  if items:
+                      found.append((code, t, dday, items))
+                  time.sleep(0.4)
+
+              issues = [] if dry else our_issues()
+              if not test and not dry:
+                  for i in issues:
+                      if i["state"] == "open" and MARK_TEST in (i.get("body") or ""):
+                          close(i, "Κανονικός έλεγχος: η δοκιμή τελείωσε. Κλείνει μόνο του.", "not_planned")
+
+              seen = set()
+              for i in issues:
+                  if MARK_TEST not in (i.get("body") or ""):
+                      seen |= art_codes(i.get("body"))
+              new = [f for f in found if f[0] not in seen and f[0] not in covered]
+              for code, *_ in found:
+                  if code in covered:
+                      print(f"  #{code}: υπάρχει ήδη στο site (link στην ποινή) ✔")
+                  elif code in seen:
+                      print(f"  #{code}: έχει ήδη αναφερθεί σε Issue")
+
+              recent = [f"- [{v[0] or 'ανακοίνωση'}]({PUBLIC_ART.format(c=c)}) · {v[1]:%d/%m}"
+                        for c, v in sorted(rel.items(), key=lambda kv: -int(kv[0]))]
+              tag = ("🧪 ΔΟΚΙΜΗ · " if test else "")
+              extra = [MARK_TEST] if test else []
+
+              # ---- Issue βαθμολογίας
+              if not problems:
+                  print("✅ Οι αφαιρέσεις βαθμών του site συμφωνούν με τη βαθμολογία της ΕΠΣΜ.")
+                  if not dry and not test:
+                      for i in issues:
+                          if i["state"] == "open" and MARK_TABLE in (i.get("body") or "") and MARK_TEST not in (i.get("body") or ""):
+                              close(i, "✅ Οι ποινές του site συμφωνούν πλέον με τη βαθμολογία της ΕΠΣΜ. Κλείνει μόνο του.")
+              else:
+                  fp_src = json.dumps([[p["team"], p["epsm"], p["site"]] for p in problems], ensure_ascii=False) + ("|test" if test else "")
+                  fp_mark = f"<!-- fp:{hashlib.sha1(fp_src.encode()).hexdigest()[:12]} -->"
+                  title = tag + f"⚖️ Ποινές ΕΠΣΜ: {len(problems)} " + ("ομάδα" if len(problems) == 1 else "ομάδες") + \
+                      " με άλλη αφαίρεση βαθμών · " + ", ".join(p["team"] for p in problems[:3]) + ("…" if len(problems) > 3 else "")
+                  tbl = [f"| {p['team']} | {p['rec']} | {p['exp'] if p['exp'] is not None else '—'} | "
+                         f"{p['pts'] if p['pts'] is not None else '—'} | **{fmt_ded(p['epsm'])}** | {fmt_ded(p['site'])} | {p['text']} |"
+                         for p in problems]
+                  body = "\n".join([
+                      MARK_TABLE, fp_mark, *extra,
+                      (f"@{NOTIFY} " if NOTIFY else "") + "η βαθμολογία της ΕΠΣΜ δείχνει άλλη αφαίρεση βαθμών από τις ποινές του site.",
+                      "", "| Ομάδα | Ν-Ι-Η (ΕΠΣΜ) | Βαθμοί από ρεκόρ | Βαθμοί ΕΠΣΜ | Αφαίρεση ΕΠΣΜ | Αφαίρεση site | Τι βρέθηκε |",
+                      "|---|---|---|---|---|---|---|", *tbl,
+                      "", f"«Βαθμοί από ρεκόρ» = 3×Νίκες + Ισοπαλίες. Πηγή: [βαθμολογία ΕΠΣΜ {CATEGORY}]({TABLE_URL.replace(BASE, 'https://www.epsm.gr')}).",
+                      *(["", f"**Πρόσφατες ανακοινώσεις πειθαρχικής ({days} μέρες), για να βρεις την απόφαση:**", *recent] if recent else []),
+                      "", "**Τι κάνεις:** admin → ⚖️ Ποινές ομάδων → πρόσθεσε/διόρθωσε (Ομάδα, Βαθμοί αφαίρεσης, "
+                          f"«Μετράει στη» = {PHASE}, ημερομηνία, link της απόφασης) → Export → ανέβασμα του olympos-backup.json. "
+                          "Μόλις συμφωνήσουν, αυτό το Issue κλείνει μόνο του (έλεγχος μία φορά την εβδομάδα, ή Run workflow).",
+                      "", "_Αν είναι ψεύτικος συναγερμός (π.χ. λάθος της ΕΠΣΜ στη βαθμολογία), κλείσ' το: για την ίδια ακριβώς εικόνα δεν ξαναγράφει._",
+                  ])
+                  print("⚠️ ΒΑΘΜΟΛΟΓΙΑ:")
+                  for p in problems:
+                      print(f"  - {p['team']}: ΕΠΣΜ {fmt_ded(p['epsm'])}, site {fmt_ded(p['site'])} · {p['text']}")
+                  if dry:
+                      print("\n[δοκιμή — δεν ανοίγει Issue]\n" + title + "\n" + body)
+                  elif not test and any(fp_mark in (i.get("body") or "") for i in issues):
+                      print("Υπάρχει ήδη Issue για αυτή ακριβώς την εικόνα της βαθμολογίας. Τίποτα νέο.")
+                  else:
+                      n = gh("POST", "/issues", {"title": title, "body": body})
+                      print("Άνοιξε Issue #", n["number"])
+                      for i in ([] if test else issues):
+                          if i["state"] == "open" and MARK_TABLE in (i.get("body") or "") and MARK_TEST not in (i.get("body") or ""):
+                              close(i, f"Αντικαταστάθηκε από το #{n['number']} (νεότερα στοιχεία).", "not_planned")
+
+              # ---- Issue νέων αποφάσεων
+              if not dry and not test:
+                  for i in issues:
+                      b = i.get("body") or ""
+                      if i["state"] == "open" and MARK_NEWS in b and MARK_TEST not in b:
+                          codes = art_codes(b)
+                          if codes and codes <= covered:
+                              close(i, "✅ Στο site μπήκε ποινή με link σε αυτή την απόφαση. Κλείνει μόνο του.")
+              if not new:
+                  print(f"✅ Καμία νέα απόφαση για ομάδα Κ{AGE} στις τελευταίες {days} μέρες.")
+                  return
+              all_teams = sorted({t for f in new for it in f[3] for t in it["teams"]})
+              title = tag + f"📄 Νέα απόφαση ΕΠΣΜ για ομάδα Κ{AGE}: " + ", ".join(all_teams[:4]) + ("…" if len(all_teams) > 4 else "")
+              lines = [MARK_NEWS, *extra, *([f"<!-- art:{f[0]} -->" for f in new] if not test else []),
+                       (f"@{NOTIFY} " if NOTIFY else "") + f"βρέθηκε νέα απόφαση της ΕΠΣΜ για ομάδα της {CATEGORY}.", ""]
+              for code, t, dday, items in new:
+                  lines.append(f"### [{t or 'Ανακοίνωση'}]({PUBLIC_ART.format(c=code)}) · {dday:%d/%m/%Y}")
+                  for it in items:
+                      pts = f" · **−{it['points']} βαθμοί** (από το κείμενο)" if it["points"] else ""
+                      site_now = ", ".join(f"{tm}: site {fmt_ded(site_ded.get(tm, 0))}" for tm in it["teams"])
+                      ex = it["excerpt"] if len(it["excerpt"]) <= 700 else it["excerpt"][:700] + "…"
+                      lines += [f"- **{', '.join(it['teams'])}** ({it['cat']}){pts} — {site_now}", f"  > {ex}"]
+                  lines.append("")
+              lines += ["**Τι κάνεις:** διάβασε την απόφαση. Αν είναι ποινή ομάδας (βαθμοί, κεκλεισμένων, πρόστιμο), βάλ' την στο "
+                        "admin → ⚖️ Ποινές ομάδων με το link της απόφασης (0 βαθμοί αν δεν αφαιρεί βαθμούς) → Export → ανέβασμα. "
+                        "Τότε το Issue κλείνει μόνο του. Αν δεν σε αφορά, κλείσ' το: η ίδια απόφαση δεν ξαναγράφεται.",
+                        "", "_Ο μηδενισμός του αγώνα (0-3) μπαίνει στα Αποτελέσματα ως «Άνευ αγώνα», όχι στις ποινές._"]
+              body = "\n".join(lines)
+              print("📄 ΝΕΕΣ ΑΠΟΦΑΣΕΙΣ:")
+              for code, t, dday, items in new:
+                  for it in items:
+                      print(f"  - #{code} {', '.join(it['teams'])} ({it['cat']}) πόντοι: {it['points']}")
+              if dry:
+                  print("\n[δοκιμή — δεν ανοίγει Issue]\n" + title + "\n" + body)
+                  return
+              n = gh("POST", "/issues", {"title": title, "body": body})
+              print("Άνοιξε Issue #", n["number"])
+
+
+          if __name__ == "__main__":
+              main()
+          PY
