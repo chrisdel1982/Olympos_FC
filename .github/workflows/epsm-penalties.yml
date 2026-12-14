@@ -1,4 +1,6 @@
-# ΦΥΛΑΚΑΣ ΠΟΙΝΩΝ ΕΠΣΜ (14/12/2026)
+# ΦΥΛΑΚΑΣ ΠΟΙΝΩΝ ΕΠΣΜ (14/12/2026, διόρθωση β΄)
+# β΄: απόφαση σε δύο παραγράφους (κατηγορία μόνο στην 1η) → η 2η παίρνει την κατηγορία της 1ης.
+#     Πριν, η 2η παράγραφος μιας απόφασης Κ17 (Ακρίτες–ΜΠΑΜ, 13/11) έβγαινε ψεύτικα ως «Υποδομών».
 # Μία φορά την εβδομάδα (Δευτέρα 10:41 ώρα Ελλάδας, από cron-job.org) κάνει δύο ελέγχους για την Κ15 LEAGUE 1:
 #  1. Βαθμολογία ΕΠΣΜ: βαθμοί ομάδας ≠ 3×Νίκες + Ισοπαλίες → αφαίρεση βαθμών. Τη συγκρίνει με τις
 #     ποινές του site (olympos-backup.json → penalties). Αν διαφέρουν → Issue «⚖️», κλείνει μόνο του όταν συμφωνήσουν.
@@ -55,7 +57,7 @@ jobs:
           python3 - <<'PY'
           # -*- coding: utf-8 -*-
           """
-          ΦΥΛΑΚΑΣ ΠΟΙΝΩΝ ΕΠΣΜ — Κ15 LEAGUE 1 (14/12/2026)
+          ΦΥΛΑΚΑΣ ΠΟΙΝΩΝ ΕΠΣΜ — Κ15 LEAGUE 1 (14/12/2026, διόρθωση β΄)
 
           Μία φορά την εβδομάδα κάνει δύο ελέγχους:
 
@@ -455,6 +457,13 @@ jobs:
               return None
 
 
+          def similar(a, b):
+              """Ίδιο κείμενο με μικρές διαφορές (η ΕΠΣΜ το γράφει δύο φορές: «Ένωση Ποδοσφαιρικών…» / «ΕΠΣΜ»)."""
+              a, b = norm(a), norm(b)
+              m = SequenceMatcher(None, a, b)
+              return m.quick_ratio() > 0.85 and m.ratio() > 0.85
+
+
           def find_items(page, title, teams):
               """Αποφάσεις μέσα σε ένα άρθρο που αφορούν ομάδα της κατηγορίας μας."""
               paras = paragraphs(page)
@@ -465,11 +474,13 @@ jobs:
                           paras = paras[i + 1:]     # ό,τι είναι πριν τον τίτλο είναι μενού
                           break
               np_ = [norm(p) for p in paras]
+              pt = [teams.mentioned(words_of(p)) for p in np_]          # ομάδες ανά παράγραφο
+              pk = [kset(p) - kset(" ".join(norm(t) for t in pt[k])) for k, p in enumerate(np_)]
               items, skipped = [], []
               for i, p in enumerate(np_):
                   if not TEAM_KW.search(p):
                       continue
-                  if teams.mentioned(words_of(p)):
+                  if pt[i]:
                       block = [i]
                   elif len(p) <= 120 and i + 1 < len(np_):
                       block = [i, i + 1]      # επικεφαλίδα («Απόφαση για ένσταση») + το σώμα της
@@ -485,7 +496,14 @@ jobs:
                   ctx = btxt
                   # Επικεφαλίδες πάνω από την απόφαση: σύντομες παράγραφοι χωρίς όνομα ομάδας
                   heads = [np_[k] for k in (i - 1, i - 2)
-                           if k >= 0 and len(np_[k]) <= 140 and not teams.mentioned(words_of(np_[k]))]
+                           if k >= 0 and len(np_[k]) <= 140 and not pt[k]]
+                  if not ks:
+                      # Συνέχεια της ίδιας απόφασης: η προηγούμενη παράγραφος με τις ίδιες ομάδες γράφει την κατηγορία
+                      # («…Ακρίτες Συκεών … ΜΠΑΜ … Κ 17 / League 1.» και μετά «…αφαιρούνται έξι (-6) βαθμοί… Υποδομών»).
+                      for k in (i - 1, i - 2, i - 3):
+                          if k >= 0 and pk[k] and set(pt[k]) & set(found):
+                              ks, ls, ctx = pk[k], ls | lset(np_[k]), np_[k] + " " + btxt
+                              break
                   if not ks:
                       for h in heads:
                           kk = kset(h)
@@ -524,7 +542,7 @@ jobs:
                           hit["cat"], hit["definite"] = cat, True
                       if hit["points"] is None:
                           hit["points"] = pts
-                      if not any(norm(excerpt) in norm(x) for x in hit["parts"]):
+                      if not any(similar(excerpt, x) or norm(excerpt) in norm(x) for x in hit["parts"]):
                           hit["parts"] = [x for x in hit["parts"] if norm(x) not in norm(excerpt)] + [excerpt]
                       hit["last"] = i
               for it in items:
