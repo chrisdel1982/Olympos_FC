@@ -1,6 +1,9 @@
-# ΦΥΛΑΚΑΣ ΠΡΟΓΡΑΜΜΑΤΟΣ ΕΠΣΜ (16/11/2026)
+# ΦΥΛΑΚΑΣ ΠΡΟΓΡΑΜΜΑΤΟΣ ΕΠΣΜ (16/11/2026 · αλλαγή 15/12/2026)
 # 4 φορές τη μέρα (07:23, 12:23, 17:23, 20:23 ώρα Ελλάδας), συγκρίνει τον επόμενο αγώνα του Ολύμπου
-# (Κ15 LEAGUE 1) στην epsm.gr/program.asp με το olympos-backup.json.
+# (Κ15 LEAGUE 1) στο πρόγραμμα υποδομών της ΕΠΣΜ με το olympos-backup.json.
+# Από 15/12: το πρόγραμμα το ψάχνει στην program.asp, στην αρχική σελίδα ΚΑΙ στο αρχείο
+# ανακοινώσεων των τελευταίων 14 ημερών (η program.asp δεν το δείχνει πάντα). Κρατά μόνο
+# προγράμματα με ημερομηνία από σήμερα και μετά που έχουν μπλοκ Κ15 LEAGUE 1.
 # Αν διαφέρουν μέρα, ώρα ή γήπεδο, ανοίγει Issue (έρχεται email). Όταν το site
 # διορθωθεί, το Issue κλείνει μόνο του. ΔΕΝ κάνει commit, ΔΕΝ αγγίζει το site.
 # Χειροκίνητα: Actions -> «Φύλακας ΕΠΣΜ» -> Run workflow.
@@ -48,8 +51,9 @@ jobs:
           """
           ΦΥΛΑΚΑΣ ΠΡΟΓΡΑΜΜΑΤΟΣ ΕΠΣΜ — Όλυμπος Δενδροποτάμου (16/11/2026)
 
-          4 φορές τη μέρα διαβάζει τα άρθρα της https://www.epsm.gr/program.asp, βρίσκει τον
-          αγώνα του Ολύμπου στο μπλοκ «Κ15 LEAGUE 1» και τον συγκρίνει με ό,τι δείχνει
+          4 φορές τη μέρα βρίσκει τα προγράμματα υποδομών της ΕΠΣΜ (program.asp, αρχική,
+          αρχείο ανακοινώσεων 14 ημερών), κρατά όσα έχουν ημερομηνία που δεν πέρασε και
+          μπλοκ «Κ15 LEAGUE 1», βρίσκει εκεί τον επόμενο αγώνα του Ολύμπου και τον συγκρίνει με ό,τι δείχνει
           το site (olympos-backup.json: countdownTarget, matchDate, matchTime,
           matchStadium). Αν διαφέρουν, ανοίγει Issue στο GitHub, που φέρνει email.
           Όταν το site διορθωθεί, το Issue κλείνει μόνο του.
@@ -73,7 +77,14 @@ jobs:
           # ---------------- ΡΥΘΜΙΣΕΙΣ ----------------
           TEAM = os.environ.get("EPSM_TEAM", "ΟΛΥΜΠΟΣ ΔΕΝΔΡΟΠΟΤΑΜΟΥ")
           CATEGORY = os.environ.get("EPSM_CATEGORY", "Κ15 LEAGUE 1")
-          PROGRAM_URL = "https://www.epsm.gr/program.asp"
+          BASE = os.environ.get("EPSM_BASE", "https://www.epsm.gr").rstrip("/")
+          PROGRAM_URL = BASE + "/program.asp"
+          HOME_URL = BASE + "/"
+          DAY_URL = BASE + "/arxeio_date.asp?imerominia={d}/{m}/{y}"
+          ART_URL = BASE + "/article.asp?code={c}"
+          ARCHIVE_DAYS = int(os.environ.get("EPSM_DAYS") or 14)   # πόσες μέρες πίσω στο αρχείο ανακοινώσεων
+          # Τίτλοι με «πρόγραμμα» που ΔΕΝ είναι υποδομών
+          NOT_YOUTH = ("ΑΝΔΡΙΚ", "ΠΑΛΑΙΜΑΧ", "ΙΑΤΡΙΚ")
           JSON_PATH = os.environ.get("SITE_JSON", "olympos-backup.json")
           NOTIFY = os.environ.get("NOTIFY_USER", "")          # π.χ. chrisdel1982
           MARK = "<!-- epsm-watch -->"
@@ -158,9 +169,15 @@ jobs:
 
 
           def parse_article(lines, source=""):
-              """Όλοι οι αγώνες του TEAM μέσα στο μπλοκ CATEGORY."""
+              """Όλοι οι αγώνες του TEAM μέσα στο μπλοκ CATEGORY.
+              → (αγώνες, info) · info: first = η ημερομηνία κάτω από την ανακοίνωση
+              (π.χ. «ΣΑΒΒΑΤΟΥ 19 ΔΕΚΕΜΒΡΙΟΥ 2026»), dates = όλες οι ημερομηνίες του
+              προγράμματος, cat_lines = πόσες γραμμές αγώνων έχει το μπλοκ CATEGORY."""
               want_cat, want_team = compact(CATEGORY), compact(TEAM)
+              # «K15LEAGUE 2», «Κ16 LEAGUE 1», «Κ14ΟΜΙΛΟΣ…»: αρχή ΑΛΛΗΣ κατηγορίας
+              other_cat = re.compile(r"^Κ\d{2}(" + compact("LEAGUE") + r"|ΟΜΙΛ|\d)")
               found, cur_date, in_block = [], None, False
+              info = {"first": None, "dates": [], "cat_lines": 0}
               for i, line in enumerate(lines):
                   n, c = norm(line), compact(line)
                   is_match_line = bool(re.search(r"\s[-–]\s", n)) and "ΓΗΠΕΔΟ" not in n
@@ -170,13 +187,17 @@ jobs:
                       d = parse_date_heading(n)
                       if d:
                           cur_date = d
+                          info["first"] = info["first"] or d
+                          info["dates"].append(d)
                           continue
                   # Αρχή / τέλος μπλοκ κατηγορίας
                   if want_cat in c and (c.startswith("ΚΑΤΗΓΟΡΙΑ") or re.match(r"^Κ\d{2}", c)):
                       in_block = True
                       continue
-                  if in_block and (c.startswith("ΚΑΤΗΓΟΡΙΑ") or re.match(r"^Κ\d{2}(LEAGUE|ΟΜΙΛ|\d)", c)):
+                  if in_block and (c.startswith("ΚΑΤΗΓΟΡΙΑ") or other_cat.match(c)):
                       in_block = False
+                  if in_block and is_match_line:
+                      info["cat_lines"] += 1
                   if not in_block or want_team not in c or not is_match_line:
                       continue
                   # Γραμμή αγώνα: «ΓΗΠΕΔΟΥΧΟΣ - ΦΙΛΟΞΕΝΟΥΜΕΝΗ ---- σημείωση»
@@ -196,6 +217,8 @@ jobs:
                   date = cur_date
                   if "ΘΑ ΓΙΝΕΙ" in note:
                       date = parse_date_heading(note) or date
+                  if date:
+                      info["dates"].append(date)
                   # Γήπεδο / ώρα: ίδια γραμμή ή μία από τις 3 επόμενες
                   stadium, ktime = "", ""
                   for nxt in [n] + [norm(x) for x in lines[i + 1:i + 4]]:
@@ -211,23 +234,124 @@ jobs:
                   found.append({"home": home, "away": away, "date": date, "time": ktime,
                                 "stadium": stadium, "status": status, "note": note.strip(),
                                 "source": source})
+              return found, info
+
+
+          # ---------------- ΠΟΥ ΒΡΙΣΚΕΤΑΙ ΤΟ ΠΡΟΓΡΑΜΜΑ ----------------
+          # Η program.asp δεν δείχνει πάντα το πρόγραμμα υποδομών (15/12/2026 είχε μόνο
+          # ανδρικά και παλαίμαχους, ενώ το «Πρόγραμμα αγώνων υποδομών 19-20/12/2026» ήταν
+          # μόνο στην αρχική και στο αρχείο της 11/12). Γι' αυτό κοιτάμε και τα τρία.
+          ANCHOR = re.compile(r"(?is)<a\b[^>]*href\s*=\s*[\"']?[^\"'>]*article\.asp\?code=(\d+)[^>]*>(.*?)</a>")
+
+
+          def strip_tags(h):
+              h = re.sub(r"(?s)<[^>]+>", " ", h)
+              return re.sub(r"\s+", " ", html.unescape(h).replace("\xa0", " ")).strip()
+
+
+          def anchors(part):
+              """{code: κείμενο του link}· η μικρογραφία χωρίς κείμενο δεν σβήνει τον τίτλο."""
+              out = {}
+              for code, inner in ANCHOR.findall(part):
+                  t = strip_tags(inner)
+                  if t or code not in out:
+                      out[code] = t or out.get(code, "")
+              return out
+
+
+          def is_program_title(t):
+              n = norm(t)
+              return "ΠΡΟΓΡΑΜΜ" in n and not any(k in n for k in NOT_YOUTH)
+
+
+          def title_dates(t, today):
+              """«…υποδομών 19-20/12/2026» → [19/12/2026, 20/12/2026]· χωρίς έτος → το κοντινότερο."""
+              out = []
+              for m in re.finditer(r"(?<!\d)(\d{1,2})(?:\s*-\s*(\d{1,2}))?\s*/\s*(\d{1,2})"
+                                   r"(?:\s*/\s*(\d{4}))?(?!\d)", t):
+                  for day in [m.group(1), m.group(2)]:
+                      if not day:
+                          continue
+                      try:
+                          if m.group(4):
+                              out.append(datetime(int(m.group(4)), int(m.group(3)), int(day)).date())
+                              continue
+                          d = datetime(today.year, int(m.group(3)), int(day)).date()
+                          if d < today - timedelta(days=180):
+                              d = d.replace(year=d.year + 1)
+                          elif d > today + timedelta(days=180):
+                              d = d.replace(year=d.year - 1)
+                          out.append(d)
+                      except ValueError:
+                          pass
+              return out
+
+
+          def find_programs(today):
+              """→ {code: τίτλος} των προγραμμάτων υποδομών που βρέθηκαν."""
+              found = {}
+
+              def add(items, keep_untitled=False):
+                  for code, t in items.items():
+                      if (t and is_program_title(t)) or (keep_untitled and not t):
+                          if code not in found or (t and not found[code]):
+                              found[code] = t
+
+              # 1. program.asp — αν δεν απαντήσει, το run βγαίνει κόκκινο (όπως πάντα)
+              add(anchors(fetch(PROGRAM_URL)), keep_untitled=True)
+              # 2. αρχική σελίδα (λίστα ανακοινώσεων)
+              home_ok = True
+              try:
+                  add(anchors(fetch(HOME_URL, 2)))
+              except RuntimeError as e:
+                  print("⚠️ ", e)
+                  home_ok = False
+              # 3. αρχείο ανακοινώσεων: η λίστα ξεκινά μετά το «Βρέθηκαν οι παρακάτω…»
+              streak = 0
+              for back in range(ARCHIVE_DAYS):
+                  d = today - timedelta(days=back)
+                  try:
+                      page = fetch(DAY_URL.format(d=d.day, m=d.month, y=d.year), 2)
+                      m = re.search(r"(?<![Δδ]εν )(?:Βρ[έε]θηκαν|ΒΡΕΘΗΚΑΝ)", page)
+                      add(anchors(page[m.start():] if m else page))
+                      streak = 0
+                  except RuntimeError as e:
+                      print("⚠️ ", e)
+                      streak += 1
+                      if streak >= 3:
+                          if not home_ok:
+                              # Χωρίς αρχική και αρχείο ο φύλακας είναι τυφλός: κόκκινο, όχι ψεύτικο «τίποτα».
+                              raise RuntimeError("Δεν απαντούν ούτε η αρχική ούτε το αρχείο ανακοινώσεων της ΕΠΣΜ.")
+                          print("⚠️  Το αρχείο ανακοινώσεων δεν απαντά· συνεχίζω με ό,τι βρέθηκε στην αρχική.")
+                          break
+                  time.sleep(0.3)
               return found
 
 
-          def epsm_matches():
-              page = fetch(PROGRAM_URL)
-              codes = []
-              for m in re.finditer(r"article\.asp\?code=(\d+)", page):
-                  if m.group(1) not in codes:
-                      codes.append(m.group(1))
-              if not codes:
-                  raise RuntimeError("Η program.asp δεν έχει άρθρα — άλλαξε η σελίδα της ΕΠΣΜ;")
+          def epsm_matches(today):
+              progs = find_programs(today)
+              print(f"Προγράμματα υποδομών που βρέθηκαν: {len(progs)}")
               out = []
-              for code in codes[:12]:
-                  url = f"https://www.epsm.gr/article.asp?code={code}"
+              for code in sorted(progs, key=int, reverse=True)[:15]:
+                  title = progs[code]
+                  td = title_dates(title, today) if title else []
+                  if td and max(td) < today:
+                      print(f"  · {code} «{title}»: η ημερομηνία πέρασε")
+                      continue
+                  url = ART_URL.format(c=code)
                   lines = html_to_lines(fetch(url))
-                  title = next((l for l in lines if "ΠΡΟΓΡΑΜΜΑ" in norm(l)), url)
-                  for mt in parse_article(lines, source=url):
+                  matches, info = parse_article(lines, source=url)
+                  if not title:
+                      title = next((l for l in lines if "ΠΡΟΓΡΑΜΜΑ" in norm(l) and "ΥΠΟΔΟΜ" in norm(l)), url)
+                  head = fmt_date(info["first"]) if info["first"] else "χωρίς ημερομηνία"
+                  if info["dates"] and max(info["dates"]) < today:
+                      print(f"  · {code} «{title}» ({head}): η ημερομηνία πέρασε")
+                      continue
+                  if not info["cat_lines"]:
+                      print(f"  · {code} «{title}» ({head}): δεν έχει {CATEGORY}")
+                      continue
+                  print(f"  · {code} «{title}» ({head}): {CATEGORY} ✓ · αγώνες {TEAM}: {len(matches)}")
+                  for mt in matches:
                       mt["title"] = title
                       mt["code"] = int(code)
                       out.append(mt)
@@ -353,15 +477,16 @@ jobs:
               dry = "--dry-run" in sys.argv or not os.environ.get("GITHUB_TOKEN")
               now = athens_now()
               s = site_state(JSON_PATH)
-              matches = epsm_matches() if "--html" not in sys.argv else \
-                  parse_article(html_to_lines(open(sys.argv[sys.argv.index("--html") + 1], encoding="utf-8").read()), "τοπικό")
+              matches = epsm_matches(now.date()) if "--html" not in sys.argv else \
+                  parse_article(html_to_lines(open(sys.argv[sys.argv.index("--html") + 1], encoding="utf-8").read()), "τοπικό")[0]
               for m in matches:
                   m.setdefault("code", 0); m.setdefault("title", "τοπικό αρχείο")
               m = pick_next(matches, now)
               print(f"Ώρα Ελλάδας: {now:%d/%m %H:%M} · αγώνες {TEAM} στην ΕΠΣΜ: {len(matches)}")
               print("Site:", s["countdownTarget"], "|", s["matchDate"], "|", s["matchTime"], "|", s["matchStadium"])
               if not m:
-                  print("Η ΕΠΣΜ δεν έχει ανεβάσει επόμενο αγώνα του Ολύμπου. Τίποτα να ελεγχθεί.")
+                  print("Η ΕΠΣΜ δεν έχει ανεβάσει επόμενο αγώνα του Ολύμπου "
+                        "(κανένα πρόγραμμα Κ15 με ημερομηνία από σήμερα, ή ρεπό). Τίποτα να ελεγχθεί.")
                   return
               print("ΕΠΣΜ:", m["home"], "-", m["away"], "|", fmt_date(m["date"]), "|", m["time"] or "χωρίς ώρα",
                     "|", m["stadium"], "|", m["status"], "|", m["note"])
