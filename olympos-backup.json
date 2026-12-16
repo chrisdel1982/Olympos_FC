@@ -1839,9 +1839,9 @@
         {
           "home": "ΑΕ ΦΙΛΥΡΟΥ",
           "away": "ΑΚΡΙΤΕΣ ΣΥΚΕΩΝ",
-          "homeScore": null,
-          "awayScore": null,
-          "isPostponed": true
+          "homeScore": 0,
+          "awayScore": 6,
+          "isPostponed": false
         },
         {
           "home": "ΗΡΑΚΛΗΣ ΑΜΠΕΛΟΚΗΠΩΝ",
@@ -2111,10 +2111,10 @@
         {
           "home": "ΑΘΛΗΤΙΚΗ ΑΚΑΔΗΜΙΑ ΓΙΑΝΝΙΤΣΩΝ",
           "away": "ΚΕΝΤΑΥΡΟΣ ΛΑΓΚΑΔΑ",
-          "homeScore": null,
-          "awayScore": null,
-          "isPostponed": true,
-          "isCancelled": true
+          "homeScore": 3,
+          "awayScore": 0,
+          "isPostponed": false,
+          "isAwarded": true
         },
         {
           "home": "ΝΙΚΗ ΕΥΚΑΡΠΙΑΣ",
@@ -2168,8 +2168,8 @@
         {
           "home": "ΦΟΙΝΙΚΑΣ ΠΟΛΙΧΝΗΣ",
           "away": "ΟΔΥΣΣΕΑΣ ΚΟΡΔΕΛΙΟΥ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 1,
+          "awayScore": 1,
           "isPostponed": false
         },
         {
