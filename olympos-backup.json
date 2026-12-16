@@ -1813,7 +1813,7 @@
           "away": "ΑΝΑΓΕΝΝΗΣΗ ΝΕΩΝ ΕΠΙΒΑΤΩΝ 2021",
           "homeScore": null,
           "awayScore": null,
-          "isPostponed": false
+          "isPostponed": true
         },
         {
           "home": "ΑΕ ΝΕΩΝ ΣΙΝΔΟΥ",
@@ -1841,7 +1841,7 @@
           "away": "ΑΚΡΙΤΕΣ ΣΥΚΕΩΝ",
           "homeScore": null,
           "awayScore": null,
-          "isPostponed": false
+          "isPostponed": true
         },
         {
           "home": "ΗΡΑΚΛΗΣ ΑΜΠΕΛΟΚΗΠΩΝ",
@@ -1875,7 +1875,8 @@
               "side": "us",
               "name": "Νίκος Κυρτζαλιώτης"
             }
-          ]
+          ],
+          "isPostponed": false
         },
         {
           "home": "ΟΔΥΣΣΕΑΣ ΚΟΡΔΕΛΙΟΥ",
@@ -1889,7 +1890,7 @@
           "away": "ΝΤΙΝΟΣ ΚΟΥΗΣ",
           "homeScore": null,
           "awayScore": null,
-          "isPostponed": false
+          "isPostponed": true
         },
         {
           "home": "ΟΛΥΜΠΙΑΚΟΣ ΘΕΣΣΑΛΟΝΙΚΗΣ",
@@ -1910,7 +1911,7 @@
           "away": "ΑΠΟΛΛΩΝ ΚΑΛΑΜΑΡΙΑΣ",
           "homeScore": null,
           "awayScore": null,
-          "isPostponed": false
+          "isPostponed": true
         },
         {
           "home": "ΠΑΝΑΘΗΝΑΪΚΟΣ ΘΕΣΣΑΛΟΝΙΚΗΣ",
@@ -1938,7 +1939,7 @@
           "away": "ΑΛΕΞΑΝΔΡΟΣ ΚΙΛΚΙΣ",
           "homeScore": null,
           "awayScore": null,
-          "isPostponed": false
+          "isPostponed": true
         },
         {
           "home": "ΑΚΑΔ. Γ. ΚΟΥΔΑΣ",
@@ -1978,7 +1979,8 @@
           "away": "ΑΓΙΟΣ ΓΕΩΡΓΙΟΣ Ν.ΚΡΗΝΗΣ",
           "homeScore": null,
           "awayScore": null,
-          "isPostponed": false
+          "isPostponed": true,
+          "isCancelled": true
         },
         {
           "home": "ΠΑΝΟΡΑΜΑ",
@@ -2111,7 +2113,8 @@
           "away": "ΚΕΝΤΑΥΡΟΣ ΛΑΓΚΑΔΑ",
           "homeScore": null,
           "awayScore": null,
-          "isPostponed": false
+          "isPostponed": true,
+          "isCancelled": true
         },
         {
           "home": "ΝΙΚΗ ΕΥΚΑΡΠΙΑΣ",
