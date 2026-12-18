@@ -1811,9 +1811,9 @@
         {
           "home": "ΛΙΜΑΝΙ ΠΟΣΕΙΔΩΝΑ",
           "away": "ΑΝΑΓΕΝΝΗΣΗ ΝΕΩΝ ΕΠΙΒΑΤΩΝ 2021",
-          "homeScore": null,
-          "awayScore": null,
-          "isPostponed": true
+          "homeScore": 2,
+          "awayScore": 0,
+          "isPostponed": false
         },
         {
           "home": "ΑΕ ΝΕΩΝ ΣΙΝΔΟΥ",
@@ -1909,9 +1909,9 @@
         {
           "home": "ΣΚΙΟΥΡΟΙ",
           "away": "ΑΠΟΛΛΩΝ ΚΑΛΑΜΑΡΙΑΣ",
-          "homeScore": null,
-          "awayScore": null,
-          "isPostponed": true
+          "homeScore": 2,
+          "awayScore": 1,
+          "isPostponed": false
         },
         {
           "home": "ΠΑΝΑΘΗΝΑΪΚΟΣ ΘΕΣΣΑΛΟΝΙΚΗΣ",
@@ -1937,9 +1937,9 @@
         {
           "home": "ΔΟΞΑ ΠΕΡΙΒΟΛΑΚΙΟΥ",
           "away": "ΑΛΕΞΑΝΔΡΟΣ ΚΙΛΚΙΣ",
-          "homeScore": null,
-          "awayScore": null,
-          "isPostponed": true
+          "homeScore": 0,
+          "awayScore": 3,
+          "isPostponed": false
         },
         {
           "home": "ΑΚΑΔ. Γ. ΚΟΥΔΑΣ",
