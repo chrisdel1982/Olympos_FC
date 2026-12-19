@@ -1,20 +1,20 @@
 {
   "liveScore": {
-    "active": true,
+    "active": false,
     "home": "0",
     "away": "0",
-    "half": "FT",
+    "half": "1",
     "duration": "20",
     "periods": "4",
     "startTime": "14:26",
-    "goals": "66 99, 64 13, 60 8, 59 99p, 39 8, 15 21p, 9 xp"
+    "goals": ""
   },
   "announcement": "",
-  "matchDate": "Σάββατο 19/12",
-  "matchTime": "13:00",
-  "matchStadium": "Δημοτικό Γήπεδο «Κωνσταντίνος Μιγκοτζίδης»",
-  "matchMapLink": "https://maps.app.goo.gl/Y2WnejLgGT55zhyC8?g_st=ic",
-  "countdownTarget": "2026-12-19T13:00",
+  "matchDate": "Σάββατο 9/1",
+  "matchTime": "10:45",
+  "matchStadium": "Δημοτικό Γήπεδο Ευόσμου",
+  "matchMapLink": "https://maps.app.goo.gl/U135tLAtzxkHc8nH7?g_st=ic",
+  "countdownTarget": "2027-01-09T10:45",
   "specialMatch": {
     "type": "ΦΙΛΙΚΟΣ ΑΓΩΝΑΣ",
     "home": null,
@@ -968,7 +968,7 @@
           "away": "ΟΛΥΜΠΟΣ ΔΕΝΔΡΟΠΟΤΑΜΟΥ",
           "homeScore": null,
           "awayScore": null,
-          "isPostponed": true
+          "isPostponed": false
         },
         {
           "home": "ΠΑΕ ΠΑΟΚ Κ14",
@@ -2147,9 +2147,56 @@
         {
           "home": "ΟΛΥΜΠΟΣ ΔΕΝΔΡΟΠΟΤΑΜΟΥ",
           "away": "ΑΕ ΦΙΛΥΡΟΥ",
-          "homeScore": null,
-          "awayScore": null,
-          "isPostponed": false
+          "homeScore": 6,
+          "awayScore": 1,
+          "scorers": [
+            "Νίκος Κυρτζαλιώτης",
+            "Παναγιώτης Παπαδόπουλος",
+            "Δημήτρης Χριστοφίδης",
+            "Παναγιώτης Παπαδόπουλος",
+            "Βασίλης Μέλλιος",
+            "Δημήτρης Χριστοφίδης"
+          ],
+          "cleanSheetHolders": [],
+          "goalLog": [
+            {
+              "min": "9'",
+              "side": "them",
+              "pen": true
+            },
+            {
+              "min": "15'",
+              "side": "us",
+              "name": "Νίκος Κυρτζαλιώτης",
+              "pen": true
+            },
+            {
+              "min": "39'",
+              "side": "us",
+              "name": "Παναγιώτης Παπαδόπουλος"
+            },
+            {
+              "min": "59'",
+              "side": "us",
+              "name": "Δημήτρης Χριστοφίδης",
+              "pen": true
+            },
+            {
+              "min": "60'",
+              "side": "us",
+              "name": "Παναγιώτης Παπαδόπουλος"
+            },
+            {
+              "min": "64'",
+              "side": "us",
+              "name": "Βασίλης Μέλλιος"
+            },
+            {
+              "min": "66'",
+              "side": "us",
+              "name": "Δημήτρης Χριστοφίδης"
+            }
+          ]
         },
         {
           "home": "ΜΠΑΜ",
@@ -4325,7 +4372,7 @@
       "name": "Παναγιώτης Παπαδόπουλος",
       "birthYear": 2013,
       "position": "Πλάγιος Επιθετικός - Δεξιός (RW) / Επιθετικός Μέσος (AM)",
-      "goals": 2,
+      "goals": 4,
       "cleanSheets": 0,
       "nickname": "ΠΑΝΟΣ",
       "isCaptain": false
@@ -4365,7 +4412,7 @@
       "birthYear": 2013,
       "position": "Πλάγιος Επιθετικός - Δεξιός (RW) / Κεντρικός Επιθετικός (CF) / Δεύτερος Επιθετικός (SS)",
       "isCaptain": false,
-      "goals": 1,
+      "goals": 2,
       "cleanSheets": 0,
       "nickname": ""
     },
@@ -4395,7 +4442,7 @@
       "birthYear": 2012,
       "position": "Επιθετικός Μέσος (AM) / Αμυντικός Μέσος (DM) / Κεντρικός Μέσος (CM)",
       "isCaptain": true,
-      "goals": 7,
+      "goals": 8,
       "cleanSheets": 0,
       "nickname": "ΚΥΡΤΖΑ"
     },
@@ -4414,7 +4461,7 @@
       "name": "Δημήτρης Χριστοφίδης",
       "birthYear": 2012,
       "position": "Κεντρικός Επιθετικός (CF) / Πλάγιος Επιθετικός - Δεξιός (RW)",
-      "goals": 0,
+      "goals": 2,
       "cleanSheets": 0,
       "isCaptain": false,
       "nickname": ""
