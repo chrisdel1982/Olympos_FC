@@ -1985,8 +1985,8 @@
         {
           "home": "ΠΑΝΟΡΑΜΑ",
           "away": "ΠΟΣΕΙΔΩΝΑΣ ΜΗΧΑΝΙΩΝΑΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 2,
+          "awayScore": 0,
           "isPostponed": false
         },
         {
@@ -2076,8 +2076,8 @@
         {
           "home": "ΠΡΩΤΑΘΛΗΤΕΣ ΠΕΥΚΩΝ",
           "away": "ΠΑΝΑΘΗΝΑΪΚΟΣ ΘΕΣΣΑΛΟΝΙΚΗΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 0,
+          "awayScore": 2,
           "isPostponed": false
         },
         {
@@ -2104,8 +2104,8 @@
         {
           "home": "ΖΗΤΑ ΕΠΤΑ",
           "away": "ΑΚΑΔ. Γ. ΚΟΥΔΑΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 2,
+          "awayScore": 0,
           "isPostponed": false
         },
         {
@@ -2223,8 +2223,8 @@
         {
           "home": "Μ.ΑΛΕΞΑΝΔΡΟΣ ΜΕΛΙΣΣΟΧΩΡΙΟΥ",
           "away": "ΜΠΕΜΠΗΔΕΣ ΙΩΝΙΑΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 5,
+          "awayScore": 1,
           "isPostponed": false
         }
       ]
