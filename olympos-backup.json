@@ -1992,8 +1992,8 @@
         {
           "home": "ΑΣ ΠΟΔ. ΤΟΥΜΠΑΣ",
           "away": "ΑΝΑΓΕΝΝΗΣΗ ΡΥΣΙΟΥ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 1,
+          "awayScore": 6,
           "isPostponed": false
         },
         {
@@ -2020,15 +2020,15 @@
         {
           "home": "ΜΠΕΜΠΗΔΕΣ 2000",
           "away": "ΜΑΡΑΘΩΝΑΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 2,
+          "awayScore": 4,
           "isPostponed": false
         },
         {
           "home": "ΧΑΝΘ",
           "away": "ΜΕΝΤΕΚΑΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 4,
+          "awayScore": 2,
           "isPostponed": false
         },
         {
@@ -2041,8 +2041,8 @@
         {
           "home": "Μ.ΑΛΕΞΑΝΔΡΟΣ ΘΕΣΣΑΛΟΝΙΚΗΣ",
           "away": "ΛΙΜΑΝΙ ΠΟΣΕΙΔΩΝΑ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 1,
+          "awayScore": 2,
           "isPostponed": false
         },
         {
@@ -2069,8 +2069,8 @@
         {
           "home": "ΠΡΩΤΕΑΣ",
           "away": "ΣΚΙΟΥΡΟΙ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 2,
+          "awayScore": 2,
           "isPostponed": false
         },
         {
@@ -2083,8 +2083,8 @@
         {
           "home": "ΑΛΕΞΑΝΔΡΟΣ ΚΙΛΚΙΣ",
           "away": "ΠΑΕ ΠΑΟΚ Κ14",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 1,
+          "awayScore": 7,
           "isPostponed": false
         },
         {
@@ -2097,8 +2097,8 @@
         {
           "home": "ΠΑΝΣΕΡΡΑΪΚΟΣ",
           "away": "ΔΟΞΑ ΠΕΡΙΒΟΛΑΚΙΟΥ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 8,
+          "awayScore": 0,
           "isPostponed": false
         },
         {
@@ -2119,8 +2119,8 @@
         {
           "home": "ΝΙΚΗ ΕΥΚΑΡΠΙΑΣ",
           "away": "ΑΜΣ ΝΙΚΟΠΟΛΗ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 3,
+          "awayScore": 1,
           "isPostponed": false
         },
         {
@@ -2133,8 +2133,8 @@
         {
           "home": "ΑΚΡΙΤΕΣ ΣΥΚΕΩΝ",
           "away": "ΑΟΚ ΑΓΙΟΥ ΑΘΑΝΑΣΙΟΥ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 5,
+          "awayScore": 0,
           "isPostponed": false
         },
         {
@@ -2196,7 +2196,8 @@
               "side": "us",
               "name": "Δημήτρης Χριστοφίδης"
             }
-          ]
+          ],
+          "isPostponed": false
         },
         {
           "home": "ΜΠΑΜ",
