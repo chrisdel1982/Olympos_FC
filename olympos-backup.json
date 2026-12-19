@@ -2006,8 +2006,8 @@
         {
           "home": "ΑΧΙΛΛΕΑΣ ΤΡΙΑΝΔΡΙΑΣ",
           "away": "ΑΣΤΕΡΙΑ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 1,
+          "awayScore": 3,
           "isPostponed": false
         },
         {
