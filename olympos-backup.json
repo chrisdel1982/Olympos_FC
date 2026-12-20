@@ -2036,7 +2036,7 @@
           "away": "ΦΟΙΝΙΚΑΣ ΤΟΥΜΠΑΣ",
           "homeScore": null,
           "awayScore": null,
-          "isPostponed": false
+          "isPostponed": true
         },
         {
           "home": "Μ.ΑΛΕΞΑΝΔΡΟΣ ΘΕΣΣΑΛΟΝΙΚΗΣ",
@@ -2057,14 +2057,14 @@
           "away": "ΟΛΥΜΠΙΑΚΟΣ ΘΕΣΣΑΛΟΝΙΚΗΣ",
           "homeScore": null,
           "awayScore": null,
-          "isPostponed": false
+          "isPostponed": true
         },
         {
           "home": "ΑΚΑΔ. ΠΟΔ. ΘΕΣΣΑΛΟΝΙΚΗΣ 2020",
           "away": "ΠΙΕΡΙΚΟΣ 1961",
           "homeScore": null,
           "awayScore": null,
-          "isPostponed": false
+          "isPostponed": true
         },
         {
           "home": "ΠΡΩΤΕΑΣ",
@@ -2128,7 +2128,7 @@
           "away": "ΑΕ ΝΕΩΝ ΣΙΝΔΟΥ",
           "homeScore": null,
           "awayScore": null,
-          "isPostponed": false
+          "isPostponed": true
         },
         {
           "home": "ΑΚΡΙΤΕΣ ΣΥΚΕΩΝ",
@@ -2202,8 +2202,8 @@
         {
           "home": "ΜΠΑΜ",
           "away": "ΗΡΑΚΛΗΣ ΑΜΠΕΛΟΚΗΠΩΝ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 2,
+          "awayScore": 7,
           "isPostponed": false
         },
         {
