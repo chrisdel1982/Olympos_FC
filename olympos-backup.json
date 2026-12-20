@@ -1999,8 +1999,8 @@
         {
           "home": "ΑΝΑΓΕΝΝΗΣΗ ΑΓ. ΙΩΑΝΝΗ",
           "away": "ΓΕΡΜΑΝΙΚΗ ΑΚΑΔΗΜΙΑ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 3,
+          "awayScore": 1,
           "isPostponed": false
         },
         {
@@ -2013,8 +2013,8 @@
         {
           "home": "ΑΕ ΠΥΛΑΙΑΣ",
           "away": "ΕΛΠΙΔΑ ΤΟΥΜΠΑΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 0,
+          "awayScore": 1,
           "isPostponed": false
         },
         {
@@ -2048,8 +2048,8 @@
         {
           "home": "ΜΑΚΕΔΟΝΙΚΟΣ",
           "away": "ΠΟΤ ΗΡΑΚΛΗΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 2,
+          "awayScore": 2,
           "isPostponed": false
         },
         {
@@ -2090,8 +2090,8 @@
         {
           "home": "ΠΟ ΜΑΛΑΚΟΠΗΣ ΠΥΛΑΙΑΣ",
           "away": "ΔΙΑΠΛΑΣΙΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 1,
+          "awayScore": 1,
           "isPostponed": false
         },
         {
@@ -2140,8 +2140,8 @@
         {
           "home": "ΝΕΑ ΠΟΛΙΤΕΙΑ ΕΥΟΣΜΟΥ",
           "away": "ΕΛΕΥΘΕΡΙΑΚΟΣ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 8,
+          "awayScore": 0,
           "isPostponed": false
         },
         {
@@ -2209,8 +2209,8 @@
         {
           "home": "ΝΤΙΝΟΣ ΚΟΥΗΣ",
           "away": "ΑΙΑΣ ΕΥΟΣΜΟΥ",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 2,
+          "awayScore": 2,
           "isPostponed": false
         },
         {
