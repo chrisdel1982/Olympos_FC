@@ -1,7 +1,11 @@
 <!DOCTYPE html>
 <html lang="el">
 <head>
-    <!-- ΕΚΔΟΣΗ 7/12/2026 — ΠΟΙΝΕΣ ΟΜΑΔΩΝ: αφαίρεση βαθμών και άλλες ποινές της ΕΠΣΜ (data.penalties).
+    <!-- ΕΚΔΟΣΗ 21/12/2026 — GALLERY ΣΕ ΔΥΟ ΕΝΟΤΗΤΕΣ: πρώτα «🎬 Βίντεο», από κάτω «📷 Φωτογραφίες», η καθεμία με
+         μετρητή και τις σεζόν της από κάτω (νεότερη πρώτη). Τα κουμπιά «Όλα / Βίντεο / Φωτογραφίες» έφυγαν (απόφαση
+         διαχειριστή). Στη μεγάλη προβολή τα ‹ › κινούνται μόνο μέσα στο ίδιο είδος («2 / 4» βίντεο). Ενότητα χωρίς
+         στοιχεία δεν φαίνεται. Φωτογραφία που λείπει: φεύγει το κουτάκι και διορθώνεται ο μετρητής. Θέλει μόνο index.html.
+         Προηγούμενη: 7/12/2026 — ΠΟΙΝΕΣ ΟΜΑΔΩΝ: αφαίρεση βαθμών και άλλες ποινές της ΕΠΣΜ (data.penalties).
          Admin → «⚖️ Ποινές ομάδων». Κάθε ποινή: ομάδα, βαθμοί αφαίρεσης (0 = ποινή χωρίς αφαίρεση, π.χ. κεκλεισμένων
          των θυρών), φάση (Α΄ / Β΄ / 9–16 / 5–8), ημερομηνία, ποινή/αιτία, link απόφασης. Η αφαίρεση μπαίνει στην
          standingsFrom (και στην computeArchiveTable), άρα πιάνει Α΄ Φάση, φάσεις κατάταξης, προκρίσεις νοκ άουτ,
@@ -14121,17 +14125,19 @@ if (hb) hb.addEventListener('click', () => { if (!menu.classList.contains('activ
      εμφανίζεται εδώ. Φετινή σεζόν από το data.news, παλιές από το seasons/ (κατεβαίνουν μόνο
      όταν ανοίξει η καρτέλα, κοινή cache με το Ιστορικό). Δεν γράφει τίποτα στα δεδομένα. -->
 <style>
-.md-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
-.md-chip { border: 1px solid var(--line); background: var(--surface-chip); color: var(--ink);
-           border-radius: 999px; padding: 6px 14px; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
-.md-chip .md-n { font-weight: 400; color: var(--ink-muted); margin-left: 2px; }
-.md-chip.on { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
-.md-chip.on .md-n { color: rgba(255,255,255,.8); }
-.md-chip:focus-visible { outline: 3px solid var(--accent-color); outline-offset: 2px; }
+/* 21/12/2026: δύο ενότητες, πρώτα Βίντεο και μετά Φωτογραφίες (στη θέση των κουμπιών φίλτρου).
+   Με #mediaContainer μπροστά, γιατί το γενικό «.card h2» αλλιώς αλλάζει χρώμα, κενά και μέγεθος. */
+.md-sec + .md-sec { margin-top: 34px; }
+#mediaContainer .md-kind { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; padding: 9px 14px;
+           border-radius: var(--r-md); background: var(--surface-chip); border-left: 4px solid var(--primary-color);
+           font-family: 'Roboto Condensed', sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--ink); }
+#mediaContainer .md-kind .md-n { margin-left: auto; min-width: 28px; text-align: center; padding: 2px 9px; border-radius: 999px;
+                 background: var(--primary-color); color: #fff; font-family: 'Inter', sans-serif;
+                 font-size: .78rem; font-weight: 700; line-height: 1.5; }
 .md-season { display: flex; align-items: baseline; gap: 8px; margin: 18px 0 10px; padding-bottom: 6px;
              border-bottom: 2px solid var(--line); font-family: 'Roboto Condensed', sans-serif;
-             font-size: 1.05rem; font-weight: 700; color: var(--primary-color); }
-.md-season:first-of-type { margin-top: 4px; }
+             font-size: 1rem; font-weight: 700; color: var(--primary-color); }
+.md-season:first-of-type { margin-top: 6px; }
 .md-season small { font-family: 'Inter', sans-serif; font-weight: 400; font-size: .78rem; color: var(--ink-muted); }
 .md-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
 .md-tile { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left;
@@ -14166,8 +14172,8 @@ if (hb) hb.addEventListener('click', () => { if (!menu.classList.contains('activ
 }
 @media (prefers-color-scheme: dark) {
     .md-season { color: var(--accent-color); }
-    .md-chip.on { background: var(--accent-color); border-color: var(--accent-color); color: #1a1a1a; }
-    .md-chip.on .md-n { color: rgba(0,0,0,.6); }
+    #mediaContainer .md-kind { border-left-color: var(--accent-color); }
+    #mediaContainer .md-kind .md-n { background: var(--accent-color); color: #1a1a1a; }
 }
 
 /* Μεγάλη προβολή */
@@ -14221,8 +14227,12 @@ if (hb) hb.addEventListener('click', () => { if (!menu.classList.contains('activ
 
 <script>
 // ---- Συλλογή: από κάθε είδηση πρώτα η φωτογραφία, μετά τα βίντεο με τη σειρά τους ----
-let mediaFilter = 'all';          // all | video | photo
-let mediaList   = [];             // ό,τι φαίνεται τώρα (με το φίλτρο), για τα ‹ ›
+const MEDIA_KINDS = [             // 21/12/2026: σειρά των ενοτήτων (απόφαση διαχειριστή: βίντεο πρώτα)
+    { k: 'video', title: '🎬 Βίντεο' },
+    { k: 'photo', title: '📷 Φωτογραφίες' }
+];
+let mediaSections = { video: [], photo: [] };   // ό,τι φαίνεται σε κάθε ενότητα, με τη σειρά της σελίδας
+let mediaList   = [];             // η ενότητα που άνοιξε στη μεγάλη προβολή, για τα ‹ ›
 let mediaIdx    = -1;             // ποιο είναι ανοιχτό στη μεγάλη προβολή
 let mediaHistState = 'idle';      // idle | loading | ok | none
 let mediaHist   = [];             // [{ file, label, category, news }] νεότερη πρώτη
@@ -14283,19 +14293,31 @@ function mediaWhen(d) {
 function mediaTileHTML(m, i) {
     const cap = `<span class="md-cap">${esc(m.title)}</span><span class="md-date">${esc(mediaWhen(m.date))}</span>`;
     if (m.type === 'photo') {
-        return `<button type="button" class="md-tile" data-i="${i}" aria-label="Φωτογραφία: ${esc(m.title)}">
+        return `<button type="button" class="md-tile" data-k="photo" data-i="${i}" aria-label="Φωτογραφία: ${esc(m.title)}">
                   <span class="md-thumb"><img src="${esc(m.src)}" alt="" loading="lazy" onerror="mediaThumbFailed(this)"></span>${cap}</button>`;
     }
     const v = m.v;
-    return `<button type="button" class="md-tile${v.short ? ' is-short' : ''}" data-i="${i}" aria-label="Βίντεο: ${esc(m.title)}">
+    return `<button type="button" class="md-tile${v.short ? ' is-short' : ''}" data-k="video" data-i="${i}" aria-label="Βίντεο: ${esc(m.title)}">
               <span class="md-thumb"><img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" loading="lazy">
                 <span class="md-play" aria-hidden="true">▶</span>${v.short ? '<span class="md-tag">Shorts</span>' : ''}</span>${cap}</button>`;
 }
 
 // Φωτογραφία που λείπει από το GitHub: το κουτάκι φεύγει (όπως κρύβεται και στα Νέα)
+// 21/12/2026: διορθώνει και τον μετρητή της ενότητας· άδεια σεζόν ή ενότητα φεύγει ολόκληρη
 function mediaThumbFailed(img) {
     const tile = img.closest('.md-tile');
-    if (tile) tile.remove();
+    if (!tile) return;
+    const grid = tile.closest('.md-grid'), sec = tile.closest('.md-sec');
+    tile.remove();
+    if (grid && !grid.querySelector('.md-tile')) {
+        const h = grid.previousElementSibling;
+        if (h && h.classList.contains('md-season')) h.remove();
+        grid.remove();
+    }
+    if (sec) {
+        const n = sec.querySelectorAll('.md-tile').length, c = sec.querySelector('.md-kind .md-n');
+        if (!n) sec.remove(); else if (c) c.textContent = n;
+    }
 }
 
 function renderMedia() {
@@ -14305,26 +14327,24 @@ function renderMedia() {
 
     const groups = mediaGroups();
     const all = groups.flatMap(g => g.items);
-    const nV = all.filter(m => m.type === 'video').length, nP = all.length - nV;
-    if (mediaFilter === 'video' && !nV) mediaFilter = 'all';
-    if (mediaFilter === 'photo' && !nP) mediaFilter = 'all';
-    const keep = m => mediaFilter === 'all' || m.type === mediaFilter;
 
-    mediaList = [];
+    // 21/12/2026: μία ενότητα ανά είδος (βίντεο, μετά φωτογραφίες), μέσα της οι σεζόν, νεότερη πρώτη
+    mediaSections = { video: [], photo: [] };
     let html = '';
-    if (all.length) {
-        const chip = (k, label, n) => n || k === 'all'
-            ? `<button type="button" class="md-chip${mediaFilter === k ? ' on' : ''}" data-f="${k}" aria-pressed="${mediaFilter === k}">${label} <span class="md-n">${n}</span></button>` : '';
-        html += `<div class="md-filters" role="group" aria-label="Φίλτρο">
-                   ${chip('all', 'Όλα', all.length)}${chip('video', '🎬 Βίντεο', nV)}${chip('photo', '📷 Φωτογραφίες', nP)}
-                 </div>`;
-    }
-    groups.forEach(g => {
-        const items = g.items.filter(keep);
-        if (!items.length) return;
-        html += `<h3 class="md-season">${esc(g.label)}${g.category ? ` <small>${esc(g.category)}</small>` : ''}</h3><div class="md-grid">`;
-        items.forEach(m => { html += mediaTileHTML(m, mediaList.length); mediaList.push(m); });
-        html += `</div>`;
+    MEDIA_KINDS.forEach(({ k, title }) => {
+        const list = mediaSections[k];
+        let body = '';
+        groups.forEach(g => {
+            const items = g.items.filter(m => m.type === k);
+            if (!items.length) return;
+            body += `<h3 class="md-season">${esc(g.label)}${g.category ? ` <small>${esc(g.category)}</small>` : ''}</h3><div class="md-grid">`;
+            items.forEach(m => { body += mediaTileHTML(m, list.length); list.push(m); });
+            body += `</div>`;
+        });
+        if (list.length) {
+            html += `<section class="md-sec md-sec-${k}" aria-label="${esc(title)}">
+                       <h2 class="md-kind">${title} <span class="md-n" aria-label="${list.length} στοιχεία">${list.length}</span></h2>${body}</section>`;
+        }
     });
 
     if (!all.length) {
@@ -14338,10 +14358,11 @@ function renderMedia() {
     }
     box.innerHTML = html;
 
-    box.querySelectorAll('.md-chip').forEach(b => b.addEventListener('click', () => {
-        mediaFilter = b.dataset.f; renderMedia();
+    // Η μεγάλη προβολή κρατά μόνο την ενότητα που πατήθηκε: τα ‹ › δεν περνούν από βίντεο σε φωτογραφίες
+    box.querySelectorAll('.md-tile').forEach(t => t.addEventListener('click', () => {
+        mediaList = mediaSections[t.dataset.k] || [];
+        openMediaBox(+t.dataset.i);
     }));
-    box.querySelectorAll('.md-tile').forEach(t => t.addEventListener('click', () => openMediaBox(+t.dataset.i)));
 }
 
 // ---- Μεγάλη προβολή ----
