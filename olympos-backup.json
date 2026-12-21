@@ -2126,9 +2126,9 @@
         {
           "home": "ΠΑΟ ΚΟΥΦΑΛΙΩΝ",
           "away": "ΑΕ ΝΕΩΝ ΣΙΝΔΟΥ",
-          "homeScore": null,
-          "awayScore": null,
-          "isPostponed": true
+          "homeScore": 0,
+          "awayScore": 1,
+          "isPostponed": false
         },
         {
           "home": "ΑΚΡΙΤΕΣ ΣΥΚΕΩΝ",
