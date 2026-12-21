@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <html lang="el">
 <head>
-    <!-- ΕΚΔΟΣΗ 21/12/2026 — GALLERY ΣΕ ΔΥΟ ΕΝΟΤΗΤΕΣ: πρώτα «🎬 Βίντεο», από κάτω «📷 Φωτογραφίες», η καθεμία με
+    <!-- ΕΚΔΟΣΗ 21/12/2026 β΄ — LIVE ΣΤΟ YOUTUBE (κάμερα XbotGo Falcon, κανάλι «Όλυμπος FC»): admin → 🔴 Live →
+         κουτάκι «📺 Μετάδοση στο YouTube» και το link του live (μη καταχωρισμένο, προγραμματισμένο από το προηγούμενο
+         βράδυ). Στο JSON: data.liveScore.stream = { on, url } (το url γράφεται ως youtube.com/watch?v=ID). Στην κάρτα
+         του αγώνα βγαίνει κόκκινο «📺 Δες ζωντανά» ΜΟΝΟ από τη Σέντρα ως το Τέλος (όχι στο FT). Η Σέντρα δεν το σβήνει·
+         σβήνει μόνο του όταν κλείσει το live (Πέρασμα στα Αποτελέσματα ή «Κλείσιμο live»). Θέλει μόνο index.html.
+         Προηγούμενη: 21/12/2026 — GALLERY ΣΕ ΔΥΟ ΕΝΟΤΗΤΕΣ: πρώτα «🎬 Βίντεο», από κάτω «📷 Φωτογραφίες», η καθεμία με
          μετρητή και τις σεζόν της από κάτω (νεότερη πρώτη). Τα κουμπιά «Όλα / Βίντεο / Φωτογραφίες» έφυγαν (απόφαση
          διαχειριστή). Στη μεγάλη προβολή τα ‹ › κινούνται μόνο μέσα στο ίδιο είδος («2 / 4» βίντεο). Ενότητα χωρίς
          στοιχεία δεν φαίνεται. Φωτογραφία που λείπει: φεύγει το κουτάκι και διορθώνεται ο μετρητής. Θέλει μόνο index.html.
@@ -4374,6 +4379,15 @@ a.nx-place:hover{border-color:var(--ink-muted)}
   border-radius:999px;background:var(--nx-go);color:#fff;font-size:.8rem;font-weight:700;white-space:nowrap}
 .nx-go i{font-size:.68rem}
 .nx-share:focus-visible,a.nx-place:focus-visible{outline:2px solid var(--accent-color);outline-offset:2px}
+/* 21/12/2026 β΄: «Δες ζωντανά» στο YouTube, μόνο από τη Σέντρα ως το Τέλος */
+.nx-stream{margin:10px -12px 0;padding:10px 11px;border-radius:14px;background:#cc0000;color:#fff;
+  text-decoration:none;transition:filter .15s}
+a.nx-stream:hover{filter:brightness(1.1)}
+.nx-stream .nx-ico{color:#fff;font-size:1.3rem}
+.nx-stream-txt{flex:1;min-width:0;font-weight:700;font-size:1rem;line-height:1.25}
+.nx-stream-txt small{display:block;font-weight:500;font-size:.76rem;opacity:.9}
+.nx-stream .nx-go{background:rgba(255,255,255,.22)}
+a.nx-stream:focus-visible{outline:2px solid var(--accent-color);outline-offset:2px}
 
 /* Αντίστροφη μέτρηση: κρυφή, την ανάβει η startCountdown τις 3 τελευταίες μέρες */
 .nx-cd{display:none;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:14px}
@@ -4492,6 +4506,18 @@ a.nx-place:hover{border-color:var(--ink-muted)}
 .lv-close{-webkit-appearance:none;appearance:none;display:block;margin:14px auto 0;border:0;background:transparent;color:var(--ink-muted);
   font:inherit;font-size:.8rem;text-decoration:underline;cursor:pointer}
 .lv-off{text-align:center;font-size:.86rem;color:var(--ink-muted);margin:12px 0 4px}
+/* 21/12/2026 β΄: μετάδοση στο YouTube */
+.lv-stream{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.lv-stream-chk{display:flex;align-items:center;gap:9px;font-size:.92rem;font-weight:700;color:var(--ink);cursor:pointer;margin:0}
+.lv-stream-chk input{width:20px;height:20px;margin:0 !important;flex:none;accent-color:var(--primary-color)}
+.lv-stream-url{width:100%;box-sizing:border-box;margin:9px 0 0 !important;padding:9px !important;font-size:.9rem !important}
+.lv-stream-hint{font-size:.78rem;line-height:1.4;color:var(--ink-muted);margin-top:5px}
+.lv-stream-hint.ok{color:#2e7d32}
+.lv-stream-hint.bad{color:#c62828}
+@media (prefers-color-scheme: dark){
+  .lv-stream-hint.ok{color:#81c784}
+  .lv-stream-hint.bad{color:#ef9a9a}
+}
 .lv-export{margin-top:12px;font-size:.8rem;color:var(--ink-muted);background:var(--surface-alt);border-radius:8px;padding:8px 10px;
   display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .lv-export .btn{padding:6px 12px;font-size:.82rem;margin:0}
@@ -5030,6 +5056,16 @@ function showToast(message, type = 'success') {
                             </details>
                             <div id="lvFt"></div>
                             <button type="button" class="lv-close" onclick="lvClose()">⏹ Κλείσιμο live χωρίς πέρασμα στα Αποτελέσματα</button>
+                        </div>
+                        <!-- 21/12/2026 β΄: μετάδοση στο YouTube. Μπαίνει από πριν· στην κάρτα φαίνεται μόνο από τη Σέντρα ως το Τέλος -->
+                        <div class="lv-stream" id="lvStream">
+                            <label class="lv-stream-chk"><input type="checkbox" id="lvStreamOn" onchange="lvStreamToggle()"> 📺 Μετάδοση στο YouTube</label>
+                            <div id="lvStreamBox" hidden>
+                                <input id="lvStreamUrl" class="lv-stream-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
+                                       placeholder="Link του live, π.χ. https://youtube.com/live/…" aria-label="Link του live στο YouTube"
+                                       oninput="lvStreamHint()" onchange="lvStreamSave()">
+                                <div class="lv-stream-hint" id="lvStreamHint"></div>
+                            </div>
                         </div>
                         <div class="lv-export">💾 Για να το δουν όλοι:
                             <button type="button" class="btn btn-success" onclick="exportData()">Export</button> και ανέβασμα στο GitHub.</div>
@@ -9238,6 +9274,7 @@ function renderLiveAdmin(opts) {
         `<button type="button" class="lv-ph ${on && ls.half === v ? 'cur' : ''}" ${!on && v !== '1' ? 'disabled' : ''} onclick="lvPhase('${v}')">${t}</button>`).join('');
     $('lvOff').style.display = on ? 'none' : '';
     $('lvBody').style.display = on ? '' : 'none';
+    renderLiveStreamAdmin();            // 21/12/2026 β΄: φαίνεται και με κλειστό live (μπαίνει από πριν)
     if (!on) return;
 
     const match = currentNextMatch;
@@ -9396,11 +9433,70 @@ function lvFinish() {
     ls.goals = '';
     ls.home = '0'; ls.away = '0';
     ls.half = '1';
+    delete ls.stream;                   // 21/12/2026 β΄: το link ήταν αυτού του αγώνα
     lvCommit();
 }
 function lvClose() {
     if (!confirm('Κλείνει το live χωρίς να περάσει τίποτα στα Αποτελέσματα. Σίγουρα;')) return;
     lvLs().active = false;
+    delete lvLs().stream;               // 21/12/2026 β΄
+    lvCommit();
+}
+
+// ---------- 21/12/2026 β΄: μετάδοση στο YouTube ----------
+// data.liveScore.stream = { on: true, url: "https://www.youtube.com/watch?v=ID" }. Μπαίνει από πριν
+// (προγραμματισμένο live, μη καταχωρισμένο). Η Σέντρα δεν το σβήνει· σβήνει όταν κλείσει το live.
+// Στην κάρτα: κουμπί «Δες ζωντανά» μόνο όσο το live τρέχει (Σέντρα … πριν το Τέλος).
+function liveStreamUrl(ls) {
+    const s = ls && ls.stream;
+    if (!s || !s.on) return '';
+    const v = youtubeInfo(s.url);
+    return v ? `https://www.youtube.com/watch?v=${v.id}` : '';
+}
+function lvStreamEls() {
+    return { chk: document.getElementById('lvStreamOn'), box: document.getElementById('lvStreamBox'),
+             inp: document.getElementById('lvStreamUrl'), hint: document.getElementById('lvStreamHint') };
+}
+function renderLiveStreamAdmin() {
+    const { chk, box, inp } = lvStreamEls();
+    if (!chk) return;
+    const s = lvLs().stream || {};
+    chk.checked = !!s.on;
+    box.hidden = !s.on;
+    if (document.activeElement !== inp) inp.value = s.url || '';
+    lvStreamHint();
+}
+function lvStreamHint() {
+    const { inp, hint } = lvStreamEls();
+    if (!hint) return;
+    const ls = lvLs(), raw = inp.value.trim(), v = youtubeInfo(raw);
+    if (!raw) {
+        hint.className = 'lv-stream-hint';
+        hint.textContent = 'Βάλε το link του live (YouTube Studio → Κοινοποίηση). Το «📺 Δες ζωντανά» φαίνεται στην κάρτα μόνο από τη Σέντρα ως το Τέλος.';
+    } else if (!v) {
+        hint.className = 'lv-stream-hint bad';
+        hint.textContent = '⚠️ Δεν μοιάζει με link του YouTube, δεν αποθηκεύεται.';
+    } else {
+        const now = ls.active && ls.half !== 'FT';
+        hint.className = 'lv-stream-hint ok';
+        hint.textContent = `✓ Live YouTube (${v.id}) · ${now ? 'φαίνεται τώρα στην κάρτα' : 'θα φανεί στην κάρτα με τη «Σέντρα»'}. Σβήνει μόνο του όταν κλείσει το live.`;
+    }
+}
+function lvStreamToggle() {
+    const { chk, inp } = lvStreamEls();
+    const ls = lvLs(), url = (ls.stream && ls.stream.url) || '';
+    if (chk.checked) ls.stream = { on: true, url };
+    else if (url) ls.stream = { on: false, url };      // κρατά το link αν το ξανατσεκάρεις
+    else delete ls.stream;
+    lvCommit();
+    if (chk.checked && !url) setTimeout(() => inp.focus(), 30);
+}
+function lvStreamSave() {
+    const { inp } = lvStreamEls();
+    const raw = inp.value.trim(), v = youtubeInfo(raw);
+    if (raw && !v) { lvStreamHint(); return; }          // λάθος link: μένει στο κουτί, δεν γράφεται
+    lvLs().stream = { on: true, url: v ? `https://www.youtube.com/watch?v=${v.id}` : '' };
+    inp.blur();
     lvCommit();
 }
 function lvTransfer() {
@@ -9534,6 +9630,15 @@ if (!nextMatch) {
                     ${stadNote ? `<span class="nx-place-note" style="display:block">${esc(stadNote)}</span>` : ''}
                 </span>
                 ${mapLink ? `<span class="nx-go">Οδηγίες<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>` : ''}`;
+    // 21/12/2026 β΄: μετάδοση στο YouTube, μόνο όσο τρέχει ο αγώνας (όχι στο ΤΕΛΙΚΟ ΣΚΟΡ)
+    const streamUrl = (isLive && !isFT) ? liveStreamUrl(data.liveScore) : '';
+    const stream = streamUrl ? `
+                <a class="nx-row nx-stream" href="${esc(streamUrl)}" target="_blank" rel="noopener">
+                    <span class="nx-ico"><i class="fa-brands fa-youtube" aria-hidden="true"></i></span>
+                    <span class="nx-stream-txt">Δες ζωντανά<small>Μετάδοση στο YouTube</small></span>
+                    <span class="nx-go">Άνοιγμα<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></span>
+                </a>` : '';
+
     const place = (stadName || mapLink)
         ? (mapLink
             ? `<a class="nx-row nx-place" href="${esc(mapLink)}" target="_blank" rel="noopener">${placeInner}</a>`
@@ -9581,6 +9686,7 @@ if (!nextMatch) {
                     <span>${esc(when)}</span>
                 </div>` : ''}
 
+                ${stream}
                 ${place}
 
                 <div id="countdown-display" class="nx-cd"></div>
