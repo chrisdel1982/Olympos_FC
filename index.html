@@ -1,7 +1,14 @@
 <!DOCTYPE html>
 <html lang="el">
 <head>
-    <!-- ΕΚΔΟΣΗ 21/12/2026 β΄ — LIVE ΣΤΟ YOUTUBE (κάμερα XbotGo Falcon, κανάλι «Όλυμπος FC»): admin → 🔴 Live →
+    <!-- ΕΚΔΟΣΗ 23/12/2026 — ΧΟΡΗΓΟΙ ΣΤΟ FOOTER: λωρίδα «ΟΙ ΧΟΡΗΓΟΙ ΜΑΣ» στο κάτω μέρος κάθε σελίδας, με λευκά
+         ταμπελάκια (λογότυπο, ή το όνομα όσο δεν υπάρχει λογότυπο). Στο JSON: data.sponsors = [{ name, logo, url, season }].
+         Φαίνονται μόνο οι χορηγοί της τρέχουσας σεζόν, με τη σειρά της λίστας. Admin → «🔧 Εργαλεία Σεζόν» →
+         «🤝 Χορηγοί σεζόν»: προσθήκη, ✏️, ⬆️, 🗑️, «📁 Εικόνα» (κατεβαίνει έτοιμο sponsors/όνομα.png για το repo),
+         «↻ Ίδιοι με την προηγούμενη σεζόν». Στην αλλαγή σεζόν ρωτά αν συνεχίζουν. Η αρχειοθέτηση τους κρατά και το
+         Ιστορικό τους δείχνει. ΔΕΝ μπαίνουν στις εικόνες της Κλήσης/Live (απόφαση διαχειριστή). Θέλει index.html ΚΑΙ JSON·
+         πρώτα ανεβαίνει το index.html (ένα Export από παλιό index.html θα έσβηνε το "sponsors").
+         Προηγούμενη: 21/12/2026 β΄ — LIVE ΣΤΟ YOUTUBE (κάμερα XbotGo Falcon, κανάλι «Όλυμπος FC»): admin → 🔴 Live →
          κουτάκι «📺 Μετάδοση στο YouTube» και το link του live (μη καταχωρισμένο, προγραμματισμένο από το προηγούμενο
          βράδυ). Στο JSON: data.liveScore.stream = { on, url } (το url γράφεται ως youtube.com/watch?v=ID). Στην κάρτα
          του αγώνα βγαίνει κόκκινο «📺 Δες ζωντανά» ΜΟΝΟ από τη Σέντρα ως το Τέλος (όχι στο FT). Η Σέντρα δεν το σβήνει·
@@ -925,6 +932,47 @@ input.autofilled { animation: autofillFlash 1.4s ease-out; }
 .pen-main small { display: block; color: var(--ink-muted); font-size: .74rem; overflow-wrap: anywhere; }
 .pen-pts { margin-left: 6px; color: #c62828; font-weight: 700; white-space: nowrap; }
 @media (prefers-color-scheme: dark) { .pen-item { border-left-color: #ff6b6b; } .pen-pts { color: #ff6b6b; } }
+
+/* 23/12/2026: ΧΟΡΗΓΟΙ — λωρίδα στο footer (ίδια και στο Ιστορικό και στην προεπισκόπηση του admin).
+   Λευκά ταμπελάκια: τα λογότυπα των εταιρειών είναι φτιαγμένα για λευκό φόντο, όχι για το πράσινο. */
+.ft-sponsors { margin: 1.5rem auto 0; }
+.ft-sp-label { font-size: .7rem; font-weight: 700; letter-spacing: .16em; color: var(--accent-color, #ffd700); opacity: .9; margin-bottom: .7rem; }
+.ft-sp-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; }
+.ft-sp { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+    min-width: 132px; height: 60px; padding: 8px 18px; background: #fff; border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.25); color: #1a472a; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+a.ft-sp:hover, a.ft-sp:focus-visible { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,.3); }
+.ft-sp img { display: block; max-height: 42px; max-width: 170px; width: auto; height: auto; object-fit: contain; }
+.ft-sp-name { font-family: 'Roboto Condensed', sans-serif; font-weight: 700; font-size: 1.05rem; letter-spacing: .02em; white-space: nowrap; }
+@media (max-width: 480px) {
+    .ft-sp { min-width: 0; flex: 0 1 calc(50% - 7px); height: 56px; padding: 8px 12px; }
+    .ft-sp img { max-width: 100%; max-height: 38px; }
+    .ft-sp-name { font-size: .95rem; white-space: normal; text-align: center; line-height: 1.15; }
+}
+/* Ιστορικό: πάνω στο φόντο της σελίδας χρειάζεται περίγραμμα */
+.hist-sponsors .ft-sp-row { justify-content: flex-start; }
+.hist-sponsors .ft-sp { border: 1px solid var(--line, #e0e0e0); box-shadow: none; }
+/* Admin «🤝 Χορηγοί σεζόν» */
+.sp-logo-row { display: flex; gap: 6px; align-items: center; }
+.sp-logo-row input { flex: 1; }
+.sp-logo-row .btn { white-space: nowrap; }
+.sp-preview { margin-top: 12px; padding: 14px 10px; border-radius: var(--r-sm, 6px); background: var(--primary-color, #1a472a); text-align: center; }
+.sp-preview .ft-sponsors { margin-top: 0; }
+.sp-item { border-left-color: var(--primary-color, #1a472a); flex-wrap: wrap; }
+.sp-item .pen-main { flex: 1 1 150px; }
+.sp-btns { display: flex; gap: 6px; margin-left: auto; }
+.sp-thumb { flex: 0 0 auto; width: 64px; height: 36px; display: flex; align-items: center; justify-content: center;
+    background: #fff; border: 1px solid #ddd; border-radius: 6px; overflow: hidden; font-size: .62rem; color: #888; text-align: center; }
+.sp-thumb img { max-width: 58px; max-height: 30px; }
+.sp-thumb.missing { border-color: #e65100; color: #e65100; font-weight: 700; }
+.sp-pending { margin-top: 8px; padding: 8px 10px; font-size: .78rem; background: #fff8e1; color: #6d4c00; border-left: 3px solid #f9a825; border-radius: 4px; }
+@media (prefers-color-scheme: dark) {
+    .sp-item { border-left-color: #81c784; } .sp-pending { background: #3a3220; color: #ffe08a; }
+    /* Το «#adminModal span { color:#fff !important }» άσπριζε τα γράμματα πάνω στα λευκά ταμπελάκια */
+    #adminModal .sp-thumb { color: #888 !important; }
+    #adminModal .sp-thumb.missing { color: #e65100 !important; }
+    #adminModal .ft-sp, #adminModal .ft-sp-name { color: #1a472a !important; }
+}
 
 /* Αγωνιστικές που ανοιγοκλείνουν (στο «Όλοι οι αγώνες») */
 details.round-section { margin-bottom: .6rem; }
@@ -4975,6 +5023,8 @@ function showToast(message, type = 'success') {
     <div style="max-width: 1200px; margin: 0 auto;">
         <h3 style="color: var(--accent-color); margin-bottom: 0.5rem;">ΟΛΥΜΠΟΣ ΔΕΝΔΡΟΠΟΤΑΜΟΥ</h3>
         <p style="opacity: 0.8; font-size: 0.9rem;">Μια οικογένεια, μια ομάδα, ένα πάθος.</p>
+        <!-- 23/12/2026: χορηγοί της σεζόν (displaySponsors). Κρυφό όσο δεν υπάρχουν. -->
+        <div id="footerSponsors" class="ft-sponsors" hidden></div>
         <div style="margin-top: 1.5rem; font-size: 0.8rem; opacity: 0.6;">
             <span id="footerLabel">&copy; 2026 Olympos FC</span>
         </div>
@@ -5355,7 +5405,7 @@ function showToast(message, type = 'success') {
 
                 <details class="adm-sec" data-sec="tools">
                     <summary><span class="adm-sec-title">🔧 Εργαλεία Σεζόν</span>
-                             <span class="adm-sec-sub">ομάδες, πρόγραμμα, έλεγχος</span></summary>
+                             <span class="adm-sec-sub">ομάδες, πρόγραμμα, χορηγοί, έλεγχος</span></summary>
                     <div class="adm-sec-body">
 
                 
@@ -5456,6 +5506,13 @@ function showToast(message, type = 'success') {
                     </details>
                 </div>
 
+
+                        <!-- 23/12/2026: χορηγοί της σεζόν (renderSponsorAdmin) -->
+                        <div class="form-group" style="padding:4px 2px; border-top:1px dashed #bbb; padding-top:12px;">
+                            <label class="tools-head">🤝 Χορηγοί σεζόν</label>
+                            <div id="sponsorAdmin"></div>
+                            <input type="file" id="sponsorLogoFile" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden onchange="onSponsorLogo(event)">
+                        </div>
 
                         <div class="form-group" style="padding:4px 2px; border-top:1px dashed #bbb; padding-top:12px;">
                             <label class="tools-head">📦 Αρχειοθέτηση Σεζόν</label>
@@ -5962,6 +6019,67 @@ function showToast(message, type = 'success') {
             }).join('') + '</div>';
         }
 
+        // =========================================================
+        // ΧΟΡΗΓΟΙ — 23/12/2026
+        // data.sponsors = [{ name, logo, url, season }]
+        //  - name: όπως θέλει να γράφεται ο χορηγός. Φαίνεται όσο δεν υπάρχει λογότυπο
+        //    (ή όσο το αρχείο δεν έχει ανέβει ακόμα στο repo).
+        //  - logo: προαιρετικό, αρχείο ΜΕΣΑ στο repo (sponsors/όνομα.png), όπως τα crests/.
+        //    Όχι εικόνες από το site του χορηγού: δεν τις ελέγχουμε και μπορεί να χαθούν.
+        //  - url: προαιρετικό, μόνο http(s). Ανοίγει σε νέα καρτέλα με rel="sponsored".
+        //  - season: η σεζόν του. Χορηγός άλλης σεζόν δεν φαίνεται, για να μη μένει ξεχασμένος.
+        //    Στη νέα σεζόν: «↻ Ίδιοι με την …» στο admin, ή «OK» στην ερώτηση της αλλαγής σεζόν.
+        //  - Σειρά: όπως στη λίστα (⬆️ στο admin).
+        //  - ΔΕΝ μπαίνουν στις εικόνες share (Κλήση, Live): απόφαση διαχειριστή 23/12/2026.
+        // =========================================================
+        function sponsorsIn(d, season) {
+            const src = d || data;
+            const s = season || (src && src.season) || SEASON.season;
+            const arr = src && Array.isArray(src.sponsors) ? src.sponsors : [];
+            return arr.filter(x => x && String(x.name || '').trim() && (!x.season || x.season === s));
+        }
+        // Λογότυπο μόνο από το repo: σχετική διαδρομή, χωρίς «://», «data:» ή «..»
+        function sponsorLogoPath(v) {
+            let p = String(v || '').trim().replace(/^\.?\//, '');
+            if (!p || /^[a-z]+:/i.test(p) || p.includes('..') || p.startsWith('//')) return '';
+            if (!p.includes('/')) p = 'sponsors/' + p;   // βολικό: αρκεί το όνομα αρχείου
+            return p;
+        }
+        // Τα ταμπελάκια. Αν το αρχείο του λογοτύπου λείπει, το ταμπελάκι γράφει το όνομα.
+        // srcFor (μόνο στο admin): δείχνει και λογότυπα που κατέβηκαν αλλά δεν ανέβηκαν ακόμα.
+        function sponsorTilesHTML(list, srcFor) {
+            return (list || []).map(s => {
+                const name = String(s.name).trim(), link = safeLink(s.url), logo = sponsorLogoPath(s.logo);
+                const inner = logo
+                    ? `<img src="${esc(srcFor ? srcFor(logo) : logo)}" alt="${esc(name)}" loading="lazy" decoding="async" onerror="sponsorLogoFailed(this)">`
+                    : `<span class="ft-sp-name">${esc(name)}</span>`;
+                return link
+                    ? `<a class="ft-sp" href="${esc(link)}" target="_blank" rel="sponsored noopener" title="${esc(name)}">${inner}</a>`
+                    : `<span class="ft-sp" title="${esc(name)}">${inner}</span>`;
+            }).join('');
+        }
+        function sponsorLogoFailed(img) {
+            const s = document.createElement('span');
+            s.className = 'ft-sp-name';
+            s.textContent = img.alt || '';
+            img.replaceWith(s);
+        }
+        function sponsorStripHTML(list, label, srcFor) {
+            return list && list.length
+                ? `<div class="ft-sp-label">${esc(label || 'ΟΙ ΧΟΡΗΓΟΙ ΜΑΣ')}</div><div class="ft-sp-row">${sponsorTilesHTML(list, srcFor)}</div>` : '';
+        }
+        // Footer. Ξαναζωγραφίζει μόνο όταν αλλάξει κάτι, για να μην αναβοσβήνουν τα λογότυπα
+        // σε κάθε αυτόματη ανανέωση (κάθε 20″–1′).
+        function displaySponsors() {
+            const box = document.getElementById('footerSponsors');
+            if (!box) return;
+            const html = sponsorStripHTML(sponsorsIn());
+            if (box.dataset.sig === html) return;
+            box.dataset.sig = html;
+            box.innerHTML = html;
+            box.hidden = !html;
+        }
+
         function roundLabel(r)  {
             const s = koStage(r); if (s) return s.label;
             const p = phaseOf(r); if (p) return `${p.label} · ${phaseNum(r)}η αγωνιστική`;
@@ -6113,6 +6231,7 @@ try {
             stampNewsSeasons();
             recomputePlayerStats();
             applySeasonLabels();
+            try { displaySponsors(); } catch (e) { console.warn('Χορηγοί:', e); }   // 23/12/2026
         }
 
         // ============ ΓΗΠΕΔΟ ΘΕΣΗΣ ΠΑΙΚΤΗ ============
@@ -6552,6 +6671,9 @@ function updateStorageMeter(usedMB) {
 
         // ⚖️ ΠΟΙΝΕΣ ΟΜΑΔΩΝ (7/12/2026): αφαίρεση βαθμών και άλλες αποφάσεις της ΕΠΣΜ
         penalties: Array.isArray(data.penalties) ? data.penalties : [],
+
+        // 🤝 ΧΟΡΗΓΟΙ (23/12/2026): ανά σεζόν, με τη σειρά που φαίνονται στο footer
+        sponsors: Array.isArray(data.sponsors) ? data.sponsors : [],
 
         // ⚽ ΤΑ ΒΑΡΙΑ, ΤΕΛΕΥΤΑΙΑ
         fixtures: data.fixtures || [],
@@ -9783,7 +9905,7 @@ const DRAFT_LABELS = {
     matchMapLink: 'Επόμενος αγώνας', countdownTarget: 'Επόμενος αγώνας', specialMatch: 'Επόμενος αγώνας',
     crests: 'Σήματα', trainingStart: 'Προπονήσεις', trainings: 'Προπονήσεις', trainingExceptions: 'Προπονήσεις',
     season: 'Σεζόν', category: 'Σεζόν', group: 'Σεζόν', league: 'Σεζόν', competition: 'Σεζόν',
-    nextCategory: 'Σεζόν', qualify: 'Σεζόν', teams: 'Ομάδες', penalties: 'Ποινές ομάδων',
+    nextCategory: 'Σεζόν', qualify: 'Σεζόν', teams: 'Ομάδες', penalties: 'Ποινές ομάδων', sponsors: 'Χορηγοί',
     fixtures: 'Αποτελέσματα & πρόγραμμα', roster: 'Ρόστερ', news: 'Νέα'
 };
 let adminSession = false;      // αν η συσκευή δεν κρατάει localStorage: έμπιστη μόνο σε αυτή τη σελίδα
@@ -9831,6 +9953,7 @@ function draftShape(d) {
         nextCategory: d.nextCategory || D.nextCategory, qualify: Number(d.qualify) || D.qualify,
         teams: resolveTeams(d),
         penalties: Array.isArray(d.penalties) ? d.penalties : [],
+        sponsors: Array.isArray(d.sponsors) ? d.sponsors : [],
         fixtures: d.fixtures || [],
         roster: (d.roster || []).map(p => {
             if (!p || typeof p !== 'object') return p;
@@ -10119,6 +10242,7 @@ function saveSeasonSetup() {
         if (!confirm(`Η λίστα δεν περιέχει «${MY_TEAM}». Να συνεχίσω;`)) return;
     }
 
+    const oldSeason   = data.season || SEASON.season;   // 23/12/2026: για τους χορηγούς
     data.season       = document.getElementById('seasonInput').value.trim()       || SEASON_DEFAULTS.season;
     data.category     = document.getElementById('categoryInput').value.trim()     || SEASON_DEFAULTS.category;
     data.group        = document.getElementById('groupInput').value.trim();
@@ -10129,7 +10253,21 @@ function saveSeasonSetup() {
     syncDerived();
     saveData(data);
     displayStandings();
-    showToast(`Αποθηκεύτηκαν ${teams.length} ομάδες.`);
+    // 23/12/2026: νέα σεζόν → συνεχίζουν οι χορηγοί; (αλλιώς η λωρίδα στο footer αδειάζει)
+    let spMsg = '';
+    const oldSp = sponsorsIn(data, oldSeason);
+    if (data.season !== oldSeason && oldSp.length && !sponsorsIn(data).length) {
+        if (confirm(`Νέα σεζόν ${data.season}.\n\nΟι χορηγοί της ${oldSeason} (${oldSp.map(x => x.name).join(', ')}) συνεχίζουν και φέτος;\n\n` +
+                    `OK = μένουν ίδιοι · Άκυρο = θα τους ορίσεις στο «🤝 Χορηγοί σεζόν»`)) {
+            spMsg = ` Συνεχίζουν ${copyPrevSponsors(oldSeason)} χορηγοί.`;
+        } else {
+            renderSponsorAdmin();
+            spMsg = ' Όρισε τους χορηγούς της σεζόν στο «🤝 Χορηγοί σεζόν».';
+        }
+    } else if (data.season !== oldSeason) {
+        renderSponsorAdmin();
+    }
+    showToast(`Αποθηκεύτηκαν ${teams.length} ομάδες.${spMsg}`);
 }
 
 // ============ ADMIN — ΑΚΟΡΝΤΕΟΝ ============
@@ -10468,6 +10606,7 @@ async function archiveSeason() {
         fixtures: data.fixtures,
         roster:   data.roster,
         penalties: penaltiesIn(data),   // 7/12/2026: για να βγαίνει ίδια η βαθμολογία στο Ιστορικό
+        sponsors:  sponsorsIn(data),    // 23/12/2026: οι χορηγοί εκείνης της χρονιάς, στο Ιστορικό
         // Οι ειδήσεις ΕΚΕΙΝΗΣ της σεζόν. Πλέον κρατούν μόνο διαδρομές φωτογραφιών,
         // οπότε ζυγίζουν ελάχιστα και δεν φουσκώνουν το αρχείο.
         news: (data.news || []).filter(x => (x.season || seasonOfDate(x.date)) === label),
@@ -10694,6 +10833,13 @@ function renderHistorySeason(d) {
         html += `</div>`;
     }
 
+    // 23/12/2026: όσοι στάθηκαν δίπλα στην ομάδα εκείνη τη χρονιά (αρχειοθετήσεις από 2026-27)
+    const histSp = sponsorsIn(d, d.season);
+    if (histSp.length) {
+        html += `<h3 class="hist-h3"><i class="fa-solid fa-handshake" aria-hidden="true"></i>Οι χορηγοί εκείνης της χρονιάς</h3>
+                 <div class="hist-sponsors"><div class="ft-sp-row">${sponsorTilesHTML(histSp)}</div></div>`;
+    }
+
     if ((d.news || []).length) {
         const sorted = [...d.news].sort((a, b) => new Date(b.date) - new Date(a.date));
         html += `<h3 class="hist-h3"><i class="fa-solid fa-newspaper" aria-hidden="true"></i>Οι ειδήσεις της χρονιάς
@@ -10778,6 +10924,18 @@ function findDataIssues() {
             issues.push({ type: 'penalty', text: `${lbl}: άγνωστη φάση «${p.phase}».` });
         else if (penaltyPts(p) && p.phase && p.phase !== 'A' && phaseRounds(p.phase).length && !phaseTeams(p.phase).includes(p.team))
             issues.push({ type: 'penalty', text: `${lbl}: η ομάδα δεν παίζει στη φάση «${penaltyPhaseLabel(p.phase)}», άρα η αφαίρεση δεν φαίνεται.` });
+    });
+
+    // 9. Χορηγοί (23/12/2026): χωρίς όνομα, λάθος link, λογότυπο εκτός repo
+    (Array.isArray(data.sponsors) ? data.sponsors : []).forEach((s, i) => {
+        if (!s || (s.season && s.season !== (data.season || SEASON.season))) return;
+        const lbl = `Χορηγός ${String((s && s.name) || '').trim() || '#' + (i + 1)}`;
+        if (!String(s.name || '').trim())
+            issues.push({ type: 'sponsor', text: `${lbl}: χωρίς όνομα, δεν φαίνεται στο site.` });
+        if (s.url && !safeLink(s.url))
+            issues.push({ type: 'sponsor', text: `${lbl}: το link («${s.url}») δεν αρχίζει με https://, δεν μπαίνει.` });
+        if (s.logo && !sponsorLogoPath(s.logo))
+            issues.push({ type: 'sponsor', text: `${lbl}: το λογότυπο («${s.logo}») δεν είναι αρχείο του repo, φαίνεται μόνο το όνομα.` });
     });
 
     // 5. Ομάδα δύο φορές στην ίδια αγωνιστική
@@ -11524,12 +11682,282 @@ function penAfterChange() {
     displayNextMatch();
 }
 
+// ============ ΧΟΡΗΓΟΙ — ADMIN (23/12/2026) ============
+// Μέσα στα «🔧 Εργαλεία Σεζόν». Κάθε χορηγός γράφεται για τη σεζόν που τρέχει· στη νέα σεζόν
+// ή τους κρατάς («↻ Ίδιοι με την …») ή βάζεις άλλους. Το λογότυπο: «📁 Εικόνα» → κατεβαίνει
+// έτοιμο αρχείο (PNG ως 600×180, κομμένα τα άδεια περιθώρια· το SVG μένει όπως είναι) που
+// ανεβαίνει στον φάκελο sponsors/ του repo, όπως οι φωτογραφίες στο photos/.
+let spEditIdx = -1;               // -1 = νέος χορηγός· αλλιώς η θέση στο data.sponsors
+const spPending = new Map();      // διαδρομή → προσωρινό URL, για όσα λογότυπα δεν ανέβηκαν ακόμα
+const SP_LOGO_W = 600, SP_LOGO_H = 180;
+
+function sponsorSlug(s) {
+    const L = {α:'a',β:'v',γ:'g',δ:'d',ε:'e',ζ:'z',η:'i',θ:'th',ι:'i',κ:'k',λ:'l',μ:'m',ν:'n',ξ:'x',ο:'o',π:'p',
+               ρ:'r',σ:'s',ς:'s',τ:'t',υ:'y',φ:'f',χ:'ch',ψ:'ps',ω:'o'};
+    s = String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ου/g, 'ou');
+    s = s.replace(/[α-ως]/g, c => L[c] || c);
+    return s.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+}
+function spSeason() { return data.season || SEASON.season; }
+// Η πιο πρόσφατη ΑΛΛΗ σεζόν που έχει χορηγούς (για το «↻ Ίδιοι με την …»)
+function spPrevSeason() {
+    const cur = spSeason();
+    const seasons = [...new Set((data.sponsors || []).filter(x => x && x.season && x.season !== cur && String(x.name || '').trim())
+        .map(x => x.season))].sort().reverse();
+    return seasons.find(s => s < cur) || seasons[0] || '';
+}
+function spSrc(path) { return spPending.get(path) || path; }   // στο admin: και όσα δεν ανέβηκαν ακόμα
+function spThumbHTML(logo) {
+    const p = sponsorLogoPath(logo);
+    return p ? `<span class="sp-thumb"><img src="${esc(spSrc(p))}" alt="" onerror="spThumbMissing(this)"></span>`
+             : `<span class="sp-thumb">χωρίς<br>λογότυπο</span>`;
+}
+function spThumbMissing(img) {
+    const t = img.parentNode;
+    if (!t) return;
+    t.classList.add('missing');
+    t.innerHTML = 'λείπει<br>το αρχείο';
+    t.title = 'Το αρχείο δεν βρέθηκε στο repo. Μέχρι να ανέβει, στο site φαίνεται το όνομα.';
+}
+
+function renderSponsorAdmin() {
+    const box = document.getElementById('sponsorAdmin');
+    if (!box || !data) return;
+    if (!Array.isArray(data.sponsors)) data.sponsors = [];
+    const season = spSeason();
+    const cur = spEditIdx >= 0 ? data.sponsors[spEditIdx] : null;
+    if (spEditIdx >= 0 && !cur) spEditIdx = -1;
+    const v = cur || { name: '', url: '', logo: '' };
+    const list = data.sponsors.map((s, i) => ({ s, i })).filter(o => o.s && (!o.s.season || o.s.season === season));
+
+    let html = `<p class="ko-adm-help" style="margin-top:4px;">
+        Φαίνονται στο <strong>κάτω μέρος κάθε σελίδας</strong>, με τη σειρά της λίστας. Γράφονται για τη σεζόν
+        <strong>${esc(season)}</strong>: στη νέα σεζόν τους κρατάς ή βάζεις άλλους. Χωρίς λογότυπο φαίνεται το όνομα.
+        Στις εικόνες της Κλήσης και του Live <strong>δεν</strong> μπαίνουν.</p>
+        <div class="pen-form">
+          <label style="grid-column:1 / -1;">Όνομα<input type="text" id="spName" maxlength="60" placeholder="π.χ. NanoDomi" value="${esc(v.name || '')}"></label>
+          <label style="grid-column:1 / -1;">Link<input type="url" id="spUrl" placeholder="προαιρετικό: https://…" value="${esc(v.url || '')}"></label>
+          <label style="grid-column:1 / -1;">Λογότυπο (αρχείο στο repo)
+            <span class="sp-logo-row">
+              <span id="spLogoThumb">${spThumbHTML(v.logo)}</span>
+              <input type="text" id="spLogo" placeholder="sponsors/nanodomi.png" value="${esc(v.logo || '')}" oninput="spLogoTyped()">
+              <button type="button" class="btn btn-small" onclick="pickSponsorLogo()" title="Διάλεξε εικόνα: κατεβαίνει έτοιμο αρχείο για το sponsors/">📁 Εικόνα</button>
+            </span></label>
+        </div>
+        <div class="ko-adm-btns">
+          <button class="btn btn-success btn-small" onclick="saveSponsor()">${cur ? '💾 Αποθήκευση αλλαγών' : '➕ Προσθήκη χορηγού'}</button>
+          ${cur ? '<button class="btn btn-secondary btn-small" onclick="cancelSponsorEdit()">Άκυρο</button>' : ''}
+        </div>`;
+
+    html += `<div class="pen-list"><div class="ko-adm-head"><strong>Χορηγοί σεζόν ${esc(season)}</strong><span>${list.length}</span></div>`;
+    const prev = spPrevSeason();
+    if (!list.length && prev) {
+        const names = sponsorsIn(data, prev).map(x => x.name).join(', ');
+        html += `<div class="ko-adm-note warn">Η ${esc(season)} δεν έχει ακόμα χορηγούς, άρα στο site δεν φαίνεται κανένας.
+                 Της ${esc(prev)}: ${esc(names)}.</div>
+                 <div class="ko-adm-btns" style="margin:0 0 8px;"><button class="btn btn-small" onclick="copyPrevSponsors()">↻ Ίδιοι με την ${esc(prev)}</button></div>`;
+    }
+    html += list.length ? list.map(({ s, i }, k) => {
+        const link = safeLink(s.url), logo = sponsorLogoPath(s.logo);
+        const host = link ? link.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/.*$/, '') : '';
+        return `<div class="pen-item sp-item${i === spEditIdx ? ' editing' : ''}">
+            ${spThumbHTML(s.logo)}
+            <div class="pen-main"><strong>${esc(s.name)}</strong>
+              <small>${host ? '🔗 ' + esc(host) : 'χωρίς link'} · ${logo ? esc(logo) : 'χωρίς λογότυπο'}</small></div>
+            <span class="sp-btns">
+              <button class="btn btn-small" title="Μία θέση πιο μπροστά" onclick="moveSponsor(${i})"${k === 0 ? ' disabled style="opacity:.35;cursor:default;"' : ''}>⬆️</button>
+              <button class="btn btn-small" title="Διόρθωση" onclick="editSponsor(${i})">✏️</button>
+              <button class="btn btn-danger btn-small" title="Διαγραφή" onclick="deleteSponsor(${i})">🗑️</button>
+            </span>
+        </div>`;
+    }).join('') : (prev ? '' : '<div class="ko-adm-note">Κανένας χορηγός. Η λωρίδα στο κάτω μέρος δεν φαίνεται.</div>');
+    html += '</div>';
+
+    if (list.length) {
+        html += `<div class="ko-adm-note" style="margin:12px 0 0;">Έτσι φαίνονται στο κάτω μέρος της σελίδας:</div>
+                 <div class="sp-preview"><div class="ft-sponsors">${sponsorStripHTML(list.map(o => o.s), null, spSrc)}</div></div>`;
+    }
+    const pend = [...spPending.keys()].filter(p => (data.sponsors || []).some(x => x && sponsorLogoPath(x.logo) === p));
+    if (pend.length) {
+        html += `<div class="sp-pending">⬆️ Ανέβασε στον φάκελο <code>sponsors/</code> του repo ${pend.length === 1 ? 'το αρχείο' : 'τα αρχεία'}
+                 ${pend.map(p => `<code>${esc(p.split('/').pop())}</code>`).join(', ')} (κατέβηκ${pend.length === 1 ? 'ε' : 'αν'} στις Λήψεις),
+                 μαζί με το JSON του Export. Μέχρι να ανέβ${pend.length === 1 ? 'ει' : 'ουν'}, στο site φαίνεται το όνομα.</div>`;
+    }
+    box.innerHTML = html;
+}
+
+function spLogoTyped() {
+    const t = document.getElementById('spLogoThumb'), inp = document.getElementById('spLogo');
+    if (t && inp) t.innerHTML = spThumbHTML(inp.value);
+}
+function pickSponsorLogo() {
+    const inp = document.getElementById('sponsorLogoFile');
+    if (!inp) return;
+    inp.value = '';
+    inp.click();
+}
+
+// Εικόνα → PNG ως 600×180 (χωρίς μεγέθυνση), με κομμένα τα άδεια περιθώρια, ώστε το λογότυπο
+// να γεμίζει το ταμπελάκι. Κρατά τη διαφάνεια. Γυρίζει { blob, white } (white = σχεδόν όλο λευκό).
+function sponsorLogoPng(file) {
+    return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Μη αναγνώσιμη εικόνα')); };
+        img.onload = () => {
+            URL.revokeObjectURL(url);
+            if (!img.naturalWidth || !img.naturalHeight) { reject(new Error('Μη αναγνώσιμη εικόνα')); return; }
+            // Πελώριες εικόνες (π.χ. 6000 px από τυπογραφείο): πρώτα ως 2400 px, για να μη σέρνεται το κινητό
+            const s0 = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight));
+            const W0 = Math.max(1, Math.round(img.naturalWidth * s0)), H0 = Math.max(1, Math.round(img.naturalHeight * s0));
+            const c0 = document.createElement('canvas');
+            c0.width = W0; c0.height = H0;
+            const x0 = c0.getContext('2d', { willReadFrequently: true });
+            x0.drawImage(img, 0, 0, W0, H0);
+            let px = null;
+            try { px = x0.getImageData(0, 0, W0, H0).data; } catch (e) { /* χωρίς κόψιμο */ }
+            // Φόντο: διάφανο (γωνίες με alpha < 16) ή λευκό (γωνίες σχεδόν λευκές)· αλλιώς δεν κόβουμε
+            let bx = 0, by = 0, bw = W0, bh = H0, white = false;
+            if (px) {
+                const clearAt = k => px[k + 3] < 16;
+                const whiteAt = k => px[k + 3] > 200 && px[k] > 242 && px[k + 1] > 242 && px[k + 2] > 242;
+                const corners = [0, (W0 - 1) * 4, (H0 - 1) * W0 * 4, ((H0 - 1) * W0 + W0 - 1) * 4];
+                const bg = corners.every(clearAt) ? clearAt : corners.every(whiteAt) ? whiteAt : null;
+                let minX = W0, minY = H0, maxX = -1, maxY = -1, ink = 0, inkWhite = 0;
+                for (let y = 0, k = 0; y < H0; y++) for (let x = 0; x < W0; x++, k += 4) {
+                    if (px[k + 3] >= 16) { ink++; if (px[k] > 235 && px[k + 1] > 235 && px[k + 2] > 235) inkWhite++; }
+                    if (bg && bg(k)) continue;
+                    if (x < minX) minX = x; if (x > maxX) maxX = x;
+                    if (y < minY) minY = y; if (y > maxY) maxY = y;
+                }
+                // Λευκό λογότυπο σε διάφανο φόντο: στο λευκό ταμπελάκι θα χανόταν
+                white = bg === clearAt && ink > 0 && inkWhite / ink > 0.9;
+                if (bg && maxX >= minX && (maxX - minX) > 4 && (maxY - minY) > 4) {
+                    const pad = Math.round(Math.max(maxX - minX, maxY - minY) * 0.04);
+                    bx = Math.max(0, minX - pad); by = Math.max(0, minY - pad);
+                    bw = Math.min(W0, maxX + pad + 1) - bx; bh = Math.min(H0, maxY + pad + 1) - by;
+                }
+            }
+            const sc = Math.min(1, SP_LOGO_W / bw, SP_LOGO_H / bh);
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(bw * sc)); c.height = Math.max(1, Math.round(bh * sc));
+            const ctx = c.getContext('2d');
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(c0, bx, by, bw, bh, 0, 0, c.width, c.height);
+            c.toBlob(b => b ? resolve({ blob: b, white }) : reject(new Error('Αποτυχία PNG')), 'image/png');
+        };
+        img.src = url;
+    });
+}
+
+async function onSponsorLogo(event) {
+    const f = event.target.files && event.target.files[0];
+    event.target.value = '';
+    if (!f) return;
+    const isSvg = f.type === 'image/svg+xml' || /\.svg$/i.test(f.name);
+    if (!isSvg && !f.type.startsWith('image/')) { showToast('Διάλεξε εικόνα (PNG, JPG, WebP ή SVG).', 'error'); return; }
+    if (f.size > 12 * 1024 * 1024) { showToast('Η εικόνα είναι πάνω από 12 MB.', 'error'); return; }
+    const nameEl = document.getElementById('spName');
+    const base = sponsorSlug((nameEl && nameEl.value.trim()) || f.name.replace(/\.[^.]+$/, '')) || 'sponsor';
+    let blob = f, ext = 'svg', white = false;
+    if (!isSvg) {
+        try { ({ blob, white } = await sponsorLogoPng(f)); ext = 'png'; }
+        catch (e) { showToast('Η εικόνα δεν διαβάστηκε: ' + e.message, 'error'); return; }
+    }
+    const path = `sponsors/${base}.${ext}`;
+    if (spPending.has(path)) URL.revokeObjectURL(spPending.get(path));
+    spPending.set(path, URL.createObjectURL(blob));
+    downloadBlob(blob, `${base}.${ext}`);
+    const inp = document.getElementById('spLogo');
+    if (inp) inp.value = path;
+    spLogoTyped();
+    const kb = Math.max(1, Math.round(blob.size / 1024));
+    showToast(white
+        ? `⚠️ Κατέβηκε το ${base}.${ext}, αλλά το λογότυπο είναι σχεδόν όλο λευκό και στο λευκό ταμπελάκι δεν θα φαίνεται. Ζήτα από τον χορηγό την έγχρωμη εκδοχή.`
+        : `Κατέβηκε το ${base}.${ext} (${kb} KB). Πάτα «${spEditIdx >= 0 ? 'Αποθήκευση αλλαγών' : 'Προσθήκη χορηγού'}» και ανέβασέ το στο sponsors/ του repo.`,
+        white ? 'error' : undefined);
+}
+
+function editSponsor(i) {
+    spEditIdx = i;
+    renderSponsorAdmin();
+    const n = document.getElementById('spName'); if (n) n.focus();
+}
+function cancelSponsorEdit() { spEditIdx = -1; renderSponsorAdmin(); }
+function saveSponsor() {
+    const val = id => ((document.getElementById(id) || {}).value || '').trim();
+    const name = val('spName'), logoRaw = val('spLogo');
+    let url = val('spUrl');
+    if (!name) { showToast('Γράψε το όνομα του χορηγού.', 'error'); return; }
+    // «nanodomi.com» → «https://nanodomi.com»
+    if (url && !/^[a-z][a-z0-9+.-]*:/i.test(url) && /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(url)) url = 'https://' + url;
+    if (url && !safeLink(url)) { showToast('Το link πρέπει να αρχίζει με https://', 'error'); return; }
+    const logo = logoRaw ? sponsorLogoPath(logoRaw) : '';
+    if (logoRaw && !logo) {
+        showToast('Το λογότυπο γράφεται ως αρχείο του repo (π.χ. sponsors/nanodomi.png), όχι ως link από άλλο site.', 'error');
+        return;
+    }
+    if (!Array.isArray(data.sponsors)) data.sponsors = [];
+    const season = spSeason();
+    const same = data.sponsors.findIndex((x, i) => i !== spEditIdx && x && (!x.season || x.season === season) &&
+        String(x.name || '').trim().toLowerCase() === name.toLowerCase());
+    if (same >= 0) { showToast(`Ο «${name}» υπάρχει ήδη στη σεζόν ${season}.`, 'error'); return; }
+
+    const s = { name, season };
+    if (logo) s.logo = logo;
+    if (url) s.url = safeLink(url);
+    const editing = spEditIdx >= 0 && data.sponsors[spEditIdx];
+    if (editing) data.sponsors[spEditIdx] = s; else data.sponsors.push(s);
+    spEditIdx = -1;
+    spAfterChange();
+    showToast(`${editing ? 'Διορθώθηκε' : 'Προστέθηκε'}: ${name}. Μην ξεχάσεις Export!`);
+}
+// Μία θέση πιο μπροστά, ανάμεσα στους χορηγούς της ίδιας σεζόν
+function moveSponsor(i) {
+    const arr = data.sponsors || [], season = spSeason();
+    const mine = x => x && (!x.season || x.season === season);
+    let j = i - 1;
+    while (j >= 0 && !mine(arr[j])) j--;
+    if (j < 0 || !mine(arr[i])) return;
+    [arr[j], arr[i]] = [arr[i], arr[j]];
+    if (spEditIdx === i) spEditIdx = j; else if (spEditIdx === j) spEditIdx = i;
+    spAfterChange();
+}
+function deleteSponsor(i) {
+    const s = data.sponsors && data.sponsors[i];
+    if (!s) return;
+    if (!confirm(`Διαγραφή χορηγού;\n\n${s.name}\n\nΦεύγει από το κάτω μέρος της σελίδας. Το αρχείο του λογοτύπου μένει στο repo.`)) return;
+    data.sponsors.splice(i, 1);
+    if (spEditIdx === i) spEditIdx = -1; else if (spEditIdx > i) spEditIdx--;
+    spAfterChange();
+    showToast('Ο χορηγός διαγράφηκε. Μην ξεχάσεις Export!');
+}
+// Νέα σεζόν: οι ίδιοι χορηγοί με την προηγούμενη (μόνο όσοι δεν υπάρχουν ήδη)
+function copyPrevSponsors(from) {
+    const prev = from || spPrevSeason(), season = spSeason();
+    if (!prev || prev === season) return 0;
+    if (!Array.isArray(data.sponsors)) data.sponsors = [];
+    const have = new Set(sponsorsIn(data, season).map(x => String(x.name).trim().toLowerCase()));
+    const add = sponsorsIn(data, prev).filter(x => !have.has(String(x.name).trim().toLowerCase()))
+        .map(x => ({ ...x, season }));
+    data.sponsors.push(...add);
+    spAfterChange();
+    if (!from) showToast(`Μπήκαν ${add.length} χορηγοί της ${prev} στη ${season}. Μην ξεχάσεις Export!`);
+    return add.length;
+}
+function spAfterChange() {
+    saveData(data);
+    renderSponsorAdmin();
+    displaySponsors();
+}
+
 // Βοηθητική συνάρτηση για να γεμίσουν τα κουτάκια
 function refreshAdminForms() {
     renderLiveAdmin({ min: true });
     loadRoundSelector();
     renderKoAdmin();
     renderPenaltyAdmin();
+    renderSponsorAdmin();   // 23/12/2026
     updateRosterList();
     updateNewsList();
     updateTrainingAdmin();
