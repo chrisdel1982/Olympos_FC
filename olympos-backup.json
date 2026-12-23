@@ -187,6 +187,7 @@
       "link": "https://epsm.gr/article.asp?code=14937"
     }
   ],
+  "sponsors": [],
   "fixtures": [
     {
       "round": 1,
@@ -2055,9 +2056,9 @@
         {
           "home": "ΑΠΟΛΛΩΝ ΚΑΛΑΜΑΡΙΑΣ",
           "away": "ΟΛΥΜΠΙΑΚΟΣ ΘΕΣΣΑΛΟΝΙΚΗΣ",
-          "homeScore": null,
-          "awayScore": null,
-          "isPostponed": true
+          "homeScore": 0,
+          "awayScore": 2,
+          "isPostponed": false
         },
         {
           "home": "ΑΚΑΔ. ΠΟΔ. ΘΕΣΣΑΛΟΝΙΚΗΣ 2020",
