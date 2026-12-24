@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <html lang="el">
 <head>
-    <!-- ΕΚΔΟΣΗ 23/12/2026 — ΧΟΡΗΓΟΙ ΣΤΟ FOOTER: λωρίδα «ΟΙ ΧΟΡΗΓΟΙ ΜΑΣ» στο κάτω μέρος κάθε σελίδας, με λευκά
+    <!-- ΕΚΔΟΣΗ 24/12/2026 — ΧΟΡΗΓΟΙ, ΙΔΙΟ ΤΑΜΠΕΛΑΚΙ ΓΙΑ ΟΛΟΥΣ: κάθε χορηγός σε λευκό ταμπελάκι ίδιου μεγέθους, όποιο σχήμα
+         κι αν έχει το λογότυπο (υπολογιστής 200×60). Στο κινητό ως 3 σε μία σειρά, ένα τρίτο της γραμμής το καθένα·
+         με 4 χορηγούς 2+2. Η προεπισκόπηση του admin δείχνει τη μορφή του κινητού. Μόνο CSS· θέλει μόνο index.html.
+         Προηγούμενη: 23/12/2026 — ΧΟΡΗΓΟΙ ΣΤΟ FOOTER: λωρίδα «ΟΙ ΧΟΡΗΓΟΙ ΜΑΣ» στο κάτω μέρος κάθε σελίδας, με λευκά
          ταμπελάκια (λογότυπο, ή το όνομα όσο δεν υπάρχει λογότυπο). Στο JSON: data.sponsors = [{ name, logo, url, season }].
          Φαίνονται μόνο οι χορηγοί της τρέχουσας σεζόν, με τη σειρά της λίστας. Admin → «🔧 Εργαλεία Σεζόν» →
          «🤝 Χορηγοί σεζόν»: προσθήκη, ✏️, ⬆️, 🗑️, «📁 Εικόνα» (κατεβαίνει έτοιμο sponsors/όνομα.png για το repo),
@@ -937,17 +940,23 @@ input.autofilled { animation: autofillFlash 1.4s ease-out; }
    Λευκά ταμπελάκια: τα λογότυπα των εταιρειών είναι φτιαγμένα για λευκό φόντο, όχι για το πράσινο. */
 .ft-sponsors { margin: 1.5rem auto 0; }
 .ft-sp-label { font-size: .7rem; font-weight: 700; letter-spacing: .16em; color: var(--accent-color, #ffd700); opacity: .9; margin-bottom: .7rem; }
+/* 24/12/2026: ΟΛΑ ΤΑ ΤΑΜΠΕΛΑΚΙΑ ΙΔΙΟ ΜΕΓΕΘΟΣ, όποιο σχήμα κι αν έχει το λογότυπο. Υπολογιστής: 200×60 το καθένα.
+   Κινητό (ως 680 px): ως 3 σε μία σειρά, το καθένα ένα τρίτο της γραμμής· με 4 χορηγούς γίνονται 2+2.
+   Το μέγεθος του λογοτύπου ΜΕΣΑ στο ταμπελάκι το ορίζει το αρχείο (π.χ. το HELLENiQ έχει περιθώριο, στο 72%). */
 .ft-sp-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; }
 .ft-sp { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
-    min-width: 132px; height: 60px; padding: 8px 18px; background: #fff; border-radius: 10px;
+    flex: 0 0 200px; width: 200px; min-width: 0; height: 60px; padding: 8px 16px; background: #fff; border-radius: 10px;
     box-shadow: 0 1px 3px rgba(0,0,0,.25); color: #1a472a; text-decoration: none; transition: transform .15s, box-shadow .15s; }
 a.ft-sp:hover, a.ft-sp:focus-visible { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,.3); }
-.ft-sp img { display: block; max-height: 42px; max-width: 170px; width: auto; height: auto; object-fit: contain; }
-.ft-sp-name { font-family: 'Roboto Condensed', sans-serif; font-weight: 700; font-size: 1.05rem; letter-spacing: .02em; white-space: nowrap; }
-@media (max-width: 480px) {
-    .ft-sp { min-width: 0; flex: 0 1 calc(50% - 7px); height: 56px; padding: 8px 12px; }
-    .ft-sp img { max-width: 100%; max-height: 38px; }
-    .ft-sp-name { font-size: .95rem; white-space: normal; text-align: center; line-height: 1.15; }
+.ft-sp img { display: block; max-height: 42px; max-width: 100%; width: auto; height: auto; object-fit: contain; }
+.ft-sp-name { font-family: 'Roboto Condensed', sans-serif; font-weight: 700; font-size: 1.05rem; letter-spacing: .02em;
+    white-space: normal; text-align: center; line-height: 1.15; overflow: hidden; }
+@media (max-width: 680px) {
+    .ft-sp-row { gap: 8px; }
+    .ft-sp { flex: 0 0 calc((100% - 16px) / 3); width: auto; height: 50px; padding: 6px 8px; border-radius: 8px; }
+    .ft-sp:first-child:nth-last-child(4), .ft-sp:first-child:nth-last-child(4) ~ .ft-sp { flex-basis: calc((100% - 8px) / 2); }
+    .ft-sp img { max-height: 32px; }
+    .ft-sp-name { font-size: .8rem; }
 }
 /* Ιστορικό: πάνω στο φόντο της σελίδας χρειάζεται περίγραμμα */
 .hist-sponsors .ft-sp-row { justify-content: flex-start; }
@@ -958,6 +967,9 @@ a.ft-sp:hover, a.ft-sp:focus-visible { transform: translateY(-2px); box-shadow: 
 .sp-logo-row .btn { white-space: nowrap; }
 .sp-preview { margin-top: 12px; padding: 14px 10px; border-radius: var(--r-sm, 6px); background: var(--primary-color, #1a472a); text-align: center; }
 .sp-preview .ft-sponsors { margin-top: 0; }
+.sp-preview .ft-sp-row { gap: 8px; }
+.sp-preview .ft-sp { flex: 0 0 calc((100% - 16px) / 3); width: auto; height: 50px; padding: 6px 8px; border-radius: 8px; }
+.sp-preview .ft-sp img { max-height: 32px; }
 .sp-item { border-left-color: var(--primary-color, #1a472a); flex-wrap: wrap; }
 .sp-item .pen-main { flex: 1 1 150px; }
 .sp-btns { display: flex; gap: 6px; margin-left: auto; }
