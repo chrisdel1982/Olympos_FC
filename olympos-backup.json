@@ -187,7 +187,20 @@
       "link": "https://epsm.gr/article.asp?code=14937"
     }
   ],
-  "sponsors": [],
+  "sponsors": [
+    {
+      "name": "NanoDomi",
+      "season": "2026-27",
+      "logo": "sponsors/nanodomi.png",
+      "url": "https://nanodomi.com/"
+    },
+    {
+      "name": "HELLENiQ Petroleum",
+      "season": "2026-27",
+      "logo": "sponsors/helleniq-petroleum.png",
+      "url": "https://www.helleniqpetroleum.gr/"
+    }
+  ],
   "fixtures": [
     {
       "round": 1,
